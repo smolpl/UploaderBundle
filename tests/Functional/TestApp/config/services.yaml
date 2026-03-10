@@ -1,0 +1,46 @@
+parameters:
+  storage_dir: '%env(STORAGE_DIR)%'
+
+framework:
+  default_locale: en
+  secret: s3cr3tk3y
+  annotations: false
+  http_method_override: false
+  test: true
+  php_errors:
+    log: true
+  handle_all_throwables: true
+  validation:
+    email_validation_mode: html5
+
+doctrine:
+  dbal:
+    driver: pdo_sqlite
+    path: "%kernel.project_dir%/var/db.sqlite"
+  orm:
+    entity_managers:
+      default:
+        mappings:
+          App:
+            type: attribute
+            dir: '%kernel.project_dir%/src/Entity'
+            prefix: 'Smol\UploaderBundle\Tests\Functional\TestApp\Entity'
+
+smol_uploader:
+  storages:
+    object:
+      directory: '%storage_dir%/object/'
+      public:
+        type: 'path'
+        path_prefix: '/upload/'
+    temporary:
+      directory: '%storage_dir%/temporary/'
+      public:
+        type: 'path'
+        path_prefix: '/upload/tmp/'
+  contexts:
+    default:
+      object_storage: 'object'
+      temporary_storage: 'temporary'
+      uri_generator: 'client_filename'
+      value_prefix: '/upload/'

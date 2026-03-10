@@ -1,0 +1,51 @@
+{
+  "name": "smol/uploader-bundle",
+  "version": "1.0.0",
+  "type": "symfony-bundle",
+  "description": "File uploader with temporary storage support.",
+  "keywords": ["symfony-ux", "file uploads", "upload"],
+  "authors": [
+    {
+      "name": "Kamil Smolak",
+      "email": "kamil@smol.pl",
+      "homepage": "https://smol.pl",
+      "role": "developer"
+    }
+  ],
+  "license": "proprietary",
+  "require": {
+    "php": "^8.2",
+    "doctrine/doctrine-bundle": "^2.18",
+    "doctrine/orm": "^3.6",
+    "symfony/dependency-injection": "6.4.*",
+    "symfony/filesystem": "6.4.*",
+    "symfony/form": "6.4.*",
+    "symfony/mime": "6.4.*",
+    "symfony/uid": "6.4.*",
+    "symfony/validator": "6.4.*",
+    "symfony/yaml": "6.4.*",
+    "twig/twig": "^3.0"
+  },
+  "require-dev": {
+    "mikey179/vfsstream": "^1.6",
+    "phpunit/phpunit": "^9.6.31",
+    "symfony/debug-bundle": "6.4.*",
+    "symfony/phpunit-bridge": "6.4.*",
+    "symfony/var-exporter": "6.4.*",
+    "zenstruck/foundry": "^2.8"
+  },
+  "autoload": {
+    "psr-4": {
+      "Smol\\UploaderBundle\\": "./src"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Smol\\UploaderBundle\\Tests\\Functional\\TestApp\\": "./tests/Functional/TestApp/src",
+      "Smol\\UploaderBundle\\Tests\\": "./tests"
+    }
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

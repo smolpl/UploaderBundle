@@ -1,0 +1,19 @@
+#!/usr/bin/env php
+<?php
+
+/*
+ * @author       Kamil Smolak <kamil@smol.pl>
+ * @link         https://www.smol.pl
+ * @copyright    Copyright (c) 2026 Kamil Smolak
+ */
+
+require_once __DIR__ . "/../../../../vendor/autoload.php";
+
+use Smol\UploaderBundle\Tests\Functional\TestApp\AppKernel;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+
+$input = new ArgvInput();
+
+$application = new Application(new AppKernel('test', true));
+$application->run($input);

@@ -1,0 +1,62 @@
+{% block smol_uploader_uploadable_collection_widget %}
+    <div class="smol-uploader" {{ stimulus_controller('@smol/uploader-bundle/uploader', {sortable: form.vars.sortable}) }}
+         style="--smol-uploader-max-files: {{ form.vars.max_files }}">
+        <div class="smol-uploader__uploaded-files" {{ stimulus_target('@smol/uploader-bundle/uploader', 'uploaded') }}>
+            {% for field in form %}
+                {{ form_widget(field) }}
+            {% endfor %}
+        </div>
+        {{ form_widget(form.vars.upload_field) }}
+    </div>
+{% endblock %}
+
+{% block smol_uploader_uploadable_widget -%}
+    <div class="smol-uploader__uploadable {{ form.parent.vars.sortable|default ? 'smol-uploader__draggable' }}" {{ stimulus_target('@smol/uploader-bundle/uploader', 'uploadable') }}>
+        {% for field in form %}
+            {{ form_widget(field) }}
+        {% endfor %}
+
+        <button type="button" class="smol-uploader__uploadable__remove-btn" {{ stimulus_action('@smol/uploader-bundle/uploader', 'removeItem', 'click') }} {{ stimulus_target('@smol/uploader-bundle/uploader', 'uploadableRemoveBtn') }} hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-x"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
+        </button>
+    </div>
+{% endblock %}
+
+{% block smol_uploader_uploadable_field_widget %}
+    {% set file = form.vars.value|default %}
+    {% if file %}
+        <div class="smol-uploader__file {{ not file.valid|default(false) ? 'smol-uploader__file--invalid' }}">
+            <div class="smol-uploader__file__inner">
+                {% set fileView = form.vars.file_view|default %}
+                {% if file %}
+                    {% if fileView == 'image' and file.fileInfo.publicUrl %}
+                        <div class="smol-uploader__file__image">
+                            <img src="{{ file.fileInfo.publicUrl }}" alt="{{ file.fileInfo.name }}"/>
+                        </div>
+                    {% else %}
+                        <div class="smol-uploader__file__default">
+                            <div class="smol-uploader__file__name">
+                                {{ file.fileInfo.name }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if file.error %}
+                        <div class="smol-uploader__file__error">
+                            {{ file.error }}
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            {{ form_widget(form.file) }}
+            {{ form_widget(form.position, {attr: {'data-smol--uploader-bundle--uploader-target': 'filePosition'}}) }}
+        </div>
+    {% endif %}
+
+    {% if form._upload is defined %}
+        {{ form_row(form._upload, {row_attr: {'class': 'smol-uploader__upload'}}) }}
+    {% endif %}
+
+    {{ form_rest(form) }}
+{% endblock %}
