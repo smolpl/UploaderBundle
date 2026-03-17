@@ -49,7 +49,7 @@ class AttributeReader
     }
 
     /**
-     * @return array<array-key, array{name: string, fieldAnnotation: UploadableField}>
+     * @return UploadableField[]
      * @throws \ReflectionException
      */
     public function getUploadableFields(object|string $entity): array
@@ -58,15 +58,12 @@ class AttributeReader
 
         $fields = [];
         foreach ($classRefl->getProperties() as $propRefl) {
-            $attrsRefl = $propRefl->getAttributes(UploadableField::class);
-            if (count($attrsRefl) === 0) {
+            $field = $this->initializeField($propRefl);
+            if (!$field) {
                 continue;
             }
 
-            $fields[] = [
-                'name' => $propRefl->getName(),
-                'fieldAnnotation' => $attrsRefl[0]->newInstance(),
-            ];
+            $fields[] = $field;
         }
 
         return $fields;
@@ -74,12 +71,21 @@ class AttributeReader
 
     private function findClassPropertyField(\ReflectionClass $classRefl, string $propertyName): ?UploadableField
     {
-        $attrsRefl = $classRefl->getProperty($propertyName)->getAttributes(UploadableField::class);
+        return $this->initializeField($classRefl->getProperty($propertyName));
+    }
+
+    private function initializeField(\ReflectionProperty $propRefl): ?UploadableField
+    {
+        $attrsRefl = $propRefl->getAttributes(UploadableField::class);
         if (count($attrsRefl) === 0) {
             return null;
         }
 
-        return $attrsRefl[0]->newInstance();
+        $attr = $attrsRefl[0]->newInstance();
+        assert($attr instanceof UploadableField);
+        $attr->build($propRefl);
+
+        return $attr;
     }
 
     private function getRealClassName(object|string $object): string

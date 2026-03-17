@@ -45,10 +45,10 @@ class AttributeReaderTest extends TestCase
         $fields = $reader->getUploadableFields($object);
 
         self::assertCount(2, $fields);
-        self::assertEquals('first', $fields[0]['name']);
-        self::assertInstanceOf(UploadableField::class, $fields[0]['fieldAnnotation']);
-        self::assertEquals('second', $fields[1]['name']);
-        self::assertInstanceOf(UploadableField::class, $fields[1]['fieldAnnotation']);
+        self::assertInstanceOf(UploadableField::class, $fields[0]);
+        self::assertEquals('first', $fields[0]->propertyPath);
+        self::assertInstanceOf(UploadableField::class, $fields[1]);
+        self::assertEquals('second', $fields[1]->propertyPath);
     }
 
     public function testGetFieldsOnObjectWithout(): void

@@ -21,8 +21,5 @@ interface FileInterface
     public function getError(): ?string;
     public function setError(string $errorMessage): void;
 
-    public function getPosition(): ?int;
-    public function setPosition(?int $position): void;
-
     public function toMetadata(): array;
 }

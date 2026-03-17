@@ -75,16 +75,10 @@ class UploadableFieldSubscriber implements EventSubscriberInterface
                 $message = $this->file->getError();
                 $form->addError(new FormError($message));
             }
-
-            if (isset($submittedData['position'])) {
-                $position = $submittedData['position'] === '' ? null : (int)$submittedData['position'];
-                $this->file->setPosition($position);
-            }
         }
 
         $event->setData([
             'file' => $this->file ? $this->metadataEncoder->encodeToString($this->file->toMetadata()) : null,
-            'position' => $this->file?->getPosition(),
         ]);
     }
 
@@ -170,32 +164,8 @@ class UploadableFieldSubscriber implements EventSubscriberInterface
             return new File($temporaryFileInfo);
         }
 
-        if ($this->initialFile) {
-            if ($this->initialFile->toMetadata() === $fileMetadata) {
-                return $this->initialFile;
-            }
-
-            //from object storage
-            if ($this->initialFile instanceof PersistedObjectFile) {
-                $object = $this->initialFile->getObject();
-                $objectStorage = $this->uploaderContext->getObjectStorage();
-                $fileUri = $fileInfo['uri'];
-
-                if ($objectStorage->has($object, $fileUri, $this->uploadableField)) {
-                    return $objectStorage->get($object, $fileUri, $this->uploadableField);
-                }
-            }
-        }
-
-        //from object storage
-        $object = $form->getParent() ? $form->getParent()->getData() : null;
-        if ($object) {
-            $objectStorage = $this->uploaderContext->getObjectStorage();
-            $fileUri = $fileInfo['uri'];
-
-            if ($objectStorage->has($object, $fileUri, $this->uploadableField)) {
-                return $objectStorage->get($object, $fileUri, $this->uploadableField);
-            }
+        if ($this->initialFile && $this->initialFile->toMetadata() === $fileMetadata) {
+            return $this->initialFile;
         }
 
         return null;

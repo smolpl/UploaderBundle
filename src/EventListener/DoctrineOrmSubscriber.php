@@ -49,7 +49,7 @@ readonly class DoctrineOrmSubscriber
         $fields = $this->fileUploadableReader->getUploadableFields($entity);
 
         foreach ($fields as $field) {
-            $this->uploadFile($entity, $field['name'], $field['fieldAnnotation']);
+            $this->uploadFile($entity, $field);
         }
     }
 
@@ -62,7 +62,7 @@ readonly class DoctrineOrmSubscriber
         $fields = $this->fileUploadableReader->getUploadableFields($entity);
 
         foreach ($fields as $field) {
-            $this->uploadFile($entity, $field['name'], $field['fieldAnnotation']);
+            $this->uploadFile($entity, $field);
         }
     }
 
@@ -75,7 +75,7 @@ readonly class DoctrineOrmSubscriber
         $fields = $this->fileUploadableReader->getUploadableFields($entity);
 
         foreach ($fields as $field) {
-            $this->loadFile($entity, $field['name'], $field['fieldAnnotation']);
+            $this->loadFile($entity, $field);
         }
     }
 
@@ -88,12 +88,13 @@ readonly class DoctrineOrmSubscriber
         $fields = $this->fileUploadableReader->getUploadableFields($entity);
 
         foreach ($fields as $field) {
-            $this->removeFile($entity, $field['name']);
+            $this->removeFile($entity, $field->propertyPath);
         }
     }
 
-    private function uploadFile(object $entity, string $propertyName, UploadableField $fileUploadableField): void
+    private function uploadFile(object $entity, UploadableField $fileUploadableField): void
     {
+        $propertyName = $fileUploadableField->propertyPath;
         $fileObject = $this->fileAccessor->getFile($entity, $propertyName);
         if (!$fileObject) {
             return;
@@ -121,9 +122,9 @@ readonly class DoctrineOrmSubscriber
         $this->propertyAccessor->setValue($entity, $propertyName, $value);
     }
 
-    private function loadFile(object $entity, string $propertyName, UploadableField $fileUploadableField): void
+    private function loadFile(object $entity, UploadableField $fileUploadableField): void
     {
-        $propertyValue = $this->propertyAccessor->getValue($entity, $propertyName);
+        $propertyValue = $this->propertyAccessor->getValue($entity, $fileUploadableField->propertyPath);
         if (!$propertyValue) {
             return;
         }
@@ -133,13 +134,7 @@ readonly class DoctrineOrmSubscriber
         $propertyValueResolver = $uploaderContext->getPropertyValueResolver();
         $fileUri = $propertyValueResolver->resolve($propertyValue, $fileUploadableField, $uploaderContext);
         $fileObject = $objectStorage->get($entity, $fileUri, $fileUploadableField);
-
-        $uploadable = $this->fileUploadableReader->getUploadable($entity);
-        if ($uploadable->withPosition) {
-            $fileObject->setPosition($this->propertyAccessor->getValue($entity, 'position'));
-        }
-
-        $this->fileAccessor->setFile($entity, $propertyName, $fileObject);
+        $this->fileAccessor->setFile($entity, $fileUploadableField->propertyPath, $fileObject);
     }
 
     private function removeFile(object $entity, string $propertyName): void

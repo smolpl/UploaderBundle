@@ -85,6 +85,22 @@ class UploadableCollectionType extends AbstractType
     public function finishView(FormView $view, FormInterface $form, array $options): void
     {
         $view->vars['multipart'] = true;
+
+        if ($options['sortable']) {
+            usort(
+                $view->children,
+                static function (FormView $a, FormView $b) {
+                    $aPos = $a->children['position']->vars['value'];
+                    $bPos = $b->children['position']->vars['value'];
+
+                    if ($aPos === $bPos) {
+                        return 0;
+                    }
+
+                    return ($aPos < $bPos) ? -1 : 1;
+                }
+            );
+        }
     }
 
     public function getBlockPrefix(): string

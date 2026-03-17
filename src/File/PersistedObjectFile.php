@@ -23,16 +23,6 @@ class PersistedObjectFile extends AbstractFile
         return $this->object;
     }
 
-    public function setPosition(?int $position): void
-    {
-        $this->position = $position;
-
-        //todo: needs better implementation
-        if (method_exists($this->object, 'setPosition')) {
-            $this->object->setPosition($position);
-        }
-    }
-
     public function withFileInfo(FileInfoInterface $fileInfo): self
     {
         throw new LogicException(sprintf('Could not withFileInfo on %s', self::class));

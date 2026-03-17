@@ -61,7 +61,6 @@ class UploadableFieldType extends AbstractType implements DataMapperInterface
         assert($uploadableField instanceof UploadableField);
 
         $builder->add('file', HiddenType::class);
-        $builder->add('position', HiddenType::class);
 
         if ($options['single_mode']) {
             $builder->add('_upload', sfFileType::class, [
@@ -121,7 +120,6 @@ class UploadableFieldType extends AbstractType implements DataMapperInterface
 
         $forms = iterator_to_array($forms);
         $forms['file']->setData($this->metadataEncoder->encodeToString($viewData->toMetadata()));
-        $forms['position']->setData($viewData->getPosition());
     }
 
     /**

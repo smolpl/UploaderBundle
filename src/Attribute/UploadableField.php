@@ -14,6 +14,8 @@ use Symfony\Component\Validator\Constraints\File;
 #[\Attribute(\Attribute::TARGET_METHOD | \Attribute::TARGET_PROPERTY)]
 class UploadableField
 {
+    public string $propertyPath;
+
     /**
      * @param Constraint[] $fileConstraints
      */
@@ -26,5 +28,10 @@ class UploadableField
         public ?string $view = null,
         public string $context = 'default',
     ) {
+    }
+
+    public function build(\ReflectionProperty $propRefl): void
+    {
+        $this->propertyPath = $propRefl->getName();
     }
 }

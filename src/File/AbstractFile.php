@@ -18,7 +18,6 @@ abstract class AbstractFile implements FileInterface
     public function __construct(
         protected ?FileInfoInterface $fileInfo = null,
         protected ?string $error = null,
-        protected ?int $position = null,
     ) {
     }
 
@@ -55,21 +54,10 @@ abstract class AbstractFile implements FileInterface
         return empty($this->error);
     }
 
-    public function getPosition(): ?int
-    {
-        return $this->position;
-    }
-
-    public function setPosition(?int $position): void
-    {
-        $this->position = $position;
-    }
-
     public function toMetadata(): array
     {
         return [
             'fileInfo' => $this->fileInfo?->toMetadata(),
-            'position' => $this->position,
         ];
     }
 }

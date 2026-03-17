@@ -42,7 +42,7 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
         self::bootKernel();
 
         $storedFile = new FilesystemFileInfo('temp1.txt', new \SplFileInfo($this->filesystem->getChild('temporary/temp1.txt')->url()));
-        $temporaryFile = new File(new TemporaryFileInfo($storedFile, 'foo.txt'), position: 0);
+        $temporaryFile = new File(new TemporaryFileInfo($storedFile, 'foo.txt'));
         $entity = new EntityWithFile(file: $temporaryFile);
 
         $this->getEntityManager()->persist($entity);
@@ -74,7 +74,7 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
         self::bootKernel();
 
         $sfUploadedFile = new UploadedFile($this->filesystem->getChild('temporary/temp1.txt')->url(), 'foo.txt', test: true);
-        $temporaryFile = new File(new UploadedFileInfo($sfUploadedFile), position: 0);
+        $temporaryFile = new File(new UploadedFileInfo($sfUploadedFile));
         $entity = new EntityWithFile(file: $temporaryFile);
 
         $this->getEntityManager()->persist($entity);
@@ -107,7 +107,7 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
 
         $entity = $this->getEntityManager()->getRepository(EntityWithFile::class)->findOneBy([]);
         $sfUploadedFile = new UploadedFile($this->filesystem->getChild('temporary/temp2.txt')->url(), 'foo2.txt', test: true);
-        $temporaryFile = new File(new UploadedFileInfo($sfUploadedFile), position: 0);
+        $temporaryFile = new File(new UploadedFileInfo($sfUploadedFile));
         $entity->setFile($temporaryFile);
 
         $this->getEntityManager()->flush();
@@ -160,6 +160,7 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
     public function testLoad(): void
     {
         $this->testPersistTemporaryFile();
+        $this->getEntityManager()->clear();
 
         $entity = $this->getEntityManager()->getRepository(EntityWithFile::class)->findOneBy([]);
         self::assertNotNull($entity->id);

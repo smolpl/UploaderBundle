@@ -151,7 +151,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
 
     public function testReturnInitialFiles(): void
     {
-        $initialFile = $this->createFile($this->createFileInfoMock('file.ext'), position: 0);
+        $initialFile = $this->createFile($this->createFileInfoMock('file.ext'));
         $initialObject = new ObjectWithFile(file: $initialFile);
 
         $initialData = [
@@ -177,7 +177,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
         ];
 
         $exceptedData = [
-            new ObjectWithFile(file: $this->exceptTemporaryFile('temp1.txt', $sfUploadedFile, position: 0)),
+            new ObjectWithFile(file: $this->exceptTemporaryFile('temp1.txt', $sfUploadedFile)),
         ];
 
         $this->testForm(NULL, $submittedData, $exceptedData);
@@ -186,7 +186,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
 
     public function testReturnInitialAndUploadedFiles(): void
     {
-        $initialFile = $this->createFile($this->createFileInfoMock('file.ext'), position: 0);
+        $initialFile = $this->createFile($this->createFileInfoMock('file.ext'));
         $initialObject = new ObjectWithFile(file: $initialFile);
         $initialData = [
             'initial' => $initialObject,
@@ -202,7 +202,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
 
         $exceptedData = [
             'initial' => $initialObject,
-            new ObjectWithFile(file: $this->exceptTemporaryFile('temp1.txt', $sfUploadedFile, position: 1)),
+            new ObjectWithFile(file: $this->exceptTemporaryFile('temp1.txt', $sfUploadedFile)),
         ];
 
         $this->testForm($initialData, $submittedData, $exceptedData);
@@ -211,7 +211,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
 
     public function testReturnTemporaryFiles(): void
     {
-        $temporaryFile = $this->createTemporaryFile(new DummyFileInfo('foo.ext', 'text/plain'), clientOriginalName: 'foo.ext', position: 0);
+        $temporaryFile = $this->createTemporaryFile(new DummyFileInfo('foo.ext', 'text/plain'), clientOriginalName: 'foo.ext');
 
         $submittedData = [
             'foo' => $this->createSubmitData($temporaryFile),
@@ -227,7 +227,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
 
     public function testNotReturnUserDeletedInitialFile(): void
     {
-        $initialFile = $this->createFile($this->createFileInfoMock('file.ext'), position: 0);
+        $initialFile = $this->createFile($this->createFileInfoMock('file.ext'));
         $initialObject = new ObjectWithFile(file: $initialFile);
         $initialData = [
             'initial' => $initialObject,
@@ -242,7 +242,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
         ];
 
         $exceptedData = [
-            new ObjectWithFile(file: $this->exceptTemporaryFile('temp1.txt', $sfUploadedFile, position: 0)),
+            new ObjectWithFile(file: $this->exceptTemporaryFile('temp1.txt', $sfUploadedFile)),
         ];
 
         $this->testForm($initialData, $submittedData, $exceptedData);
@@ -251,7 +251,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
 
     public function testAddMoreUploadedFiles(): void
     {
-        $temporaryFile = $this->createTemporaryFile(new DummyFileInfo('foo.ext', 'text/plain'), clientOriginalName: 'foo.ext', position: 0);
+        $temporaryFile = $this->createTemporaryFile(new DummyFileInfo('foo.ext', 'text/plain'), clientOriginalName: 'foo.ext');
 
         $initialData = NULL;
 
@@ -265,7 +265,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
 
         $exceptedData = [
             'foo' => new ObjectWithFile(file: $temporaryFile),
-            new ObjectWithFile(file: $this->exceptTemporaryFile('temp1.txt', $sfUploadedFile, position: 1)),
+            new ObjectWithFile(file: $this->exceptTemporaryFile('temp1.txt', $sfUploadedFile)),
         ];
 
         $this->testForm($initialData, $submittedData, $exceptedData);
@@ -372,7 +372,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
 
     public function testFormViewWhenFilesAreMovedFromTemporaryStorage(): void
     {
-        $temporaryFile = $this->createTemporaryFile(new DummyFileInfo('foo.ext', 'text/plain'), clientOriginalName: 'foo.ext', position: 0);
+        $temporaryFile = $this->createTemporaryFile(new DummyFileInfo('foo.ext', 'text/plain'), clientOriginalName: 'foo.ext');
 
         $submittedData = [
             'foo' => $this->createSubmitData($temporaryFile),
@@ -401,7 +401,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
 
     public function testViewInitialWithoutSubmit(): void
     {
-        $initialFile = $this->createFile($this->createFileInfoMock('file.ext'), position: 0);
+        $initialFile = $this->createFile($this->createFileInfoMock('file.ext'));
         $initialObject = new ObjectWithFile(file: $initialFile);
         $initialData = [
             'initial' => $initialObject,
@@ -414,7 +414,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
         self::assertEquals($initialObject, $view->children['initial']->vars['value']);
     }
 
-    public function testChangeOrder(): void
+    public function testChangeOrderForNonSortable(): void
     {
         $initialFile1 = $this->createFile($this->createFileInfoMock('file1.ext'));
         $initialFile2 = $this->createFile($this->createFileInfoMock('file2.ext'));
@@ -430,8 +430,8 @@ class UploadableCollectionTypeTest extends TypeTestCase
         ];
 
         $exceptedData = [
-            'initial2' => new ObjectWithFile(file: $initialFile2),
             'initial1' => new ObjectWithFile(file: $initialFile1),
+            'initial2' => new ObjectWithFile(file: $initialFile2),
         ];
 
         $form = $this->createForm($initialData);
@@ -445,8 +445,6 @@ class UploadableCollectionTypeTest extends TypeTestCase
         $children = $view->children;
 
         self::assertSame(array_keys($exceptedData), array_keys(iterator_to_array($children)));
-        self::assertSame(0, $form->getData()['initial2']->file->getPosition());
-        self::assertSame(1, $form->getData()['initial1']->file->getPosition());
     }
 
     private function createForm(?array $initialData, array $options = []): FormInterface
@@ -470,26 +468,23 @@ class UploadableCollectionTypeTest extends TypeTestCase
         return $mock;
     }
 
-    private function createTemporaryFile(FileInfoInterface $fileInfo, string $clientOriginalName, ?int $position = NULL): File
+    private function createTemporaryFile(FileInfoInterface $fileInfo, string $clientOriginalName): File
     {
         $storedFile = $this->temporaryStorage->store('temp1.txt', $fileInfo);
 
-        return new File(new TemporaryFileInfo($storedFile, $clientOriginalName), position: $position);
+        return new File(new TemporaryFileInfo($storedFile, $clientOriginalName));
     }
 
-    private function exceptTemporaryFile(string $tmpUri, UploadedFile $uploadedFile, ?int $position = NULL): FileInterface
+    private function exceptTemporaryFile(string $tmpUri, UploadedFile $uploadedFile): FileInterface
     {
-        $temporaryFile = new File(
+        return new File(
             new TemporaryFileInfo(new DummyFileInfo($tmpUri, $uploadedFile->getMimeType()), $uploadedFile->getClientOriginalName()),
         );
-        $temporaryFile->setPosition($position);
-
-        return $temporaryFile;
     }
 
-    private function createFile(FileInfoInterface $fileInfo, ?int $position = NULL): FileInterface
+    private function createFile(FileInfoInterface $fileInfo): FileInterface
     {
-        return new File($fileInfo, position: $position);
+        return new File($fileInfo);
     }
 
     private function createUploadedFile(
@@ -510,7 +505,6 @@ class UploadableCollectionTypeTest extends TypeTestCase
         return [
             'file' => [
                 'file' => $this->metadataEncoder->encodeToString($file->toMetadata()),
-                'position' => $file->getPosition(),
             ],
         ];
     }

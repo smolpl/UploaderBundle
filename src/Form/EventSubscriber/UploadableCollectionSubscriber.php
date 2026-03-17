@@ -35,13 +35,8 @@ class UploadableCollectionSubscriber implements EventSubscriberInterface
         $counter = 0;
 
         foreach ($submittedFilesRaw as $idx => $fileRawData) {
-            $fileRawData['file']['position'] = $counter;
             $filesRawData[$idx] = $fileRawData;
             ++$counter;
-        }
-
-        foreach ($form as $f) {
-            $form->remove($f->getName());
         }
 
         if ($submittedUploadRaw) {
@@ -58,7 +53,6 @@ class UploadableCollectionSubscriber implements EventSubscriberInterface
                     $filesRawData[] = [
                         'file' => [
                             '_upload' => $sfUploadedFile,
-                            'position' => $counter,
                         ],
                     ];
 
