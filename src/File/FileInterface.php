@@ -13,7 +13,7 @@ use Smol\UploaderBundle\FileInfo\FileInfoInterface;
 interface FileInterface
 {
     public function getName(): ?string;
-    public function getValue(): ?string;
+    public function getUri(): ?string;
 
     public function getFileInfo(): ?FileInfoInterface;
 

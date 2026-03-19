@@ -162,7 +162,7 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
         self::assertSame('/upload/entity_prefix/foo.txt', $entity->url);
         self::assertInstanceOf(File::class, $entity->getFile());
         self::assertSame('foo.txt', $entity->getFile()->getName());
-        self::assertSame('entity_prefix/foo.txt', $entity->getFile()->getValue());
+        self::assertSame('entity_prefix/foo.txt', $entity->getFile()->getUri());
         self::assertNull($entity->getFile()->getError());
         self::assertInstanceOf(FilesystemFileInfo::class, $entity->getFile()->getFileInfo());
         self::assertSame('foo.txt', $entity->getFile()->getFileInfo()->getName());
@@ -196,7 +196,7 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
         self::assertSame('/upload/entity_prefix/not_exists.txt', $entity->url);
         self::assertInstanceOf(File::class, $entity->getFile());
         self::assertSame('not_exists.txt', $entity->getFile()->getName());
-        self::assertNull($entity->getFile()->getValue());
+        self::assertNull($entity->getFile()->getUri());
         self::assertSame('File not exists!', $entity->getFile()->getError());
         self::assertNull($entity->getFile()->getFileInfo());
     }

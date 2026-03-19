@@ -64,7 +64,7 @@ class ObjectStorageTest extends TypeTestCase
 
         self::assertInstanceOf(File::class, $storedFile);
         self::assertEquals(null, $storedFile->getError());
-        self::assertEquals('foo/object1.txt', $storedFile->getValue());
+        self::assertEquals('foo/object1.txt', $storedFile->getUri());
         $fileInfo = $storedFile->getFileInfo();
         self::assertInstanceOf(FilesystemFileInfo::class, $fileInfo);
         self::assertEquals('foo/object1.txt', $fileInfo->getUri());
@@ -99,7 +99,7 @@ class ObjectStorageTest extends TypeTestCase
 
         self::assertInstanceOf(File::class, $storedFile);
         self::assertEquals(null, $storedFile->getError());
-        self::assertEquals('foo/object1.txt', $storedFile->getValue());
+        self::assertEquals('foo/object1.txt', $storedFile->getUri());
         $fileInfo = $storedFile->getFileInfo();
         self::assertInstanceOf(FilesystemFileInfo::class, $fileInfo);
         self::assertEquals('foo/object1.txt', $fileInfo->getUri());

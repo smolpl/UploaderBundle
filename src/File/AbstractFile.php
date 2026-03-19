@@ -24,7 +24,7 @@ abstract class AbstractFile implements FileInterface
         return $this->name ?? $this->fileInfo?->getName();
     }
 
-    public function getValue(): ?string
+    public function getUri(): ?string
     {
         return $this->fileInfo?->getUri();
     }

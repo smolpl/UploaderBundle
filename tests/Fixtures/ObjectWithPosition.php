@@ -33,6 +33,6 @@ class ObjectWithPosition
     public function setFile(?FileInterface $file): void
     {
         $this->file = $file;
-        $this->url = $file?->getValue();
+        $this->url = $file?->getUri();
     }
 }
