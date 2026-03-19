@@ -9,13 +9,12 @@
 namespace Smol\UploaderBundle\ObjectStorage;
 
 use Smol\UploaderBundle\Attribute\UploadableField;
+use Smol\UploaderBundle\File\File;
 use Smol\UploaderBundle\File\FileInterface;
-use Smol\UploaderBundle\File\PersistedObjectFile;
-use Smol\UploaderBundle\FileInfo\DummyFileInfo;
 use Smol\UploaderBundle\FileInfo\TemporaryFileInfo;
 use Smol\UploaderBundle\FileInfo\UploadedFileInfo;
 use Smol\UploaderBundle\FileStorage\FileStorageInterface;
-use Smol\UploaderBundle\UriGenerator\UriGeneratorInterface;
+use Smol\UploaderBundle\UriValue\Generator\UriGeneratorInterface;
 
 readonly class ObjectStorage implements ObjectStorageInterface
 {
@@ -49,13 +48,10 @@ readonly class ObjectStorage implements ObjectStorageInterface
         if ($this->fileStorage->has($fileUri)) {
             $fileInfo = $this->fileStorage->get($fileUri);
 
-            return new PersistedObjectFile($object, $fileInfo);
+            return new File(fileInfo: $fileInfo);
         }
 
-        $file = new PersistedObjectFile($object, new DummyFileInfo($fileUri));
-        $file->setError('File not exists!');
-
-        return $file;
+        return new File(name: basename($fileUri), error: 'File not exists!');
     }
 
     public function remove(object $object, string $fileUri, UploadableField $fileUploadableField): void

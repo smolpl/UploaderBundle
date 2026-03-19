@@ -9,22 +9,22 @@ use Smol\UploaderBundle\Context\UploaderContext;
 use Smol\UploaderBundle\Context\UploaderContextsManager;
 use Smol\UploaderBundle\File\File;
 use Smol\UploaderBundle\File\FileInterface;
-use Smol\UploaderBundle\File\Metadata\UrlSafeBase64JsonMetadataEncoder;
 use Smol\UploaderBundle\File\Metadata\MetadataEncoderInterface;
+use Smol\UploaderBundle\File\Metadata\UrlSafeBase64JsonMetadataEncoder;
 use Smol\UploaderBundle\FileInfo\DummyFileInfo;
 use Smol\UploaderBundle\FileInfo\FileInfoInterface;
 use Smol\UploaderBundle\FileStorage\ArrayStorage;
-use Smol\UploaderBundle\Form\Type\UploadableType;
-use Smol\UploaderBundle\Form\Type\UploadableFieldType;
 use Smol\UploaderBundle\Form\Type\UploadableCollectionType;
+use Smol\UploaderBundle\Form\Type\UploadableFieldType;
+use Smol\UploaderBundle\Form\Type\UploadableType;
 use Smol\UploaderBundle\Namer\IncrementalNamer;
 use Smol\UploaderBundle\ObjectStorage\ObjectStorage;
-use Smol\UploaderBundle\ObjectStorage\PrefixValueResolver;
 use Smol\UploaderBundle\Routing\UrlGeneratorInterface;
 use Smol\UploaderBundle\TemporaryStorage\TemporaryStorage;
 use Smol\UploaderBundle\Tests\Fixtures\ObjectWithPosition;
 use Smol\UploaderBundle\Tests\Utils\FormTypeAssertionsTrait;
-use Smol\UploaderBundle\UriGenerator\UriGenerator;
+use Smol\UploaderBundle\UriValue\Transformer\PrefixUriTransformer;
+use Smol\UploaderBundle\UriValue\Generator\UriGenerator;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\PreloadedExtension;
@@ -58,7 +58,7 @@ class SortableUploadableCollectionTypeTest extends TypeTestCase
                 'default',
                 new ObjectStorage($this->objectStorage, new UriGenerator(new IncrementalNamer('object'))),
                 new TemporaryStorage($this->temporaryStorage, new IncrementalNamer('temp')),
-                new PrefixValueResolver('/public/'),
+                new PrefixUriTransformer('/public/'),
             ),
         );
 
@@ -180,7 +180,7 @@ class SortableUploadableCollectionTypeTest extends TypeTestCase
     {
         $storedFileInfo = $this->objectStorage->store($fileInfo->getUri(), $fileInfo);
 
-        return new File($storedFileInfo);
+        return new File(fileInfo: $storedFileInfo);
     }
 
     private function createSubmitData(FileInterface $file, int $position): array

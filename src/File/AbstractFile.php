@@ -12,46 +12,36 @@ use Smol\UploaderBundle\FileInfo\FileInfoInterface;
 
 abstract class AbstractFile implements FileInterface
 {
-    protected string $id;
-    protected ?string $value = null;
-
     public function __construct(
-        protected ?FileInfoInterface $fileInfo = null,
-        protected ?string $error = null,
+        private readonly ?string $name = null,
+        private readonly ?FileInfoInterface $fileInfo = null,
+        private readonly ?string $error = null,
     ) {
+    }
+
+    public function getName(): ?string
+    {
+        return $this->name ?? $this->fileInfo?->getName();
     }
 
     public function getValue(): ?string
     {
-        return $this->getFileInfo()->getUri();
+        return $this->fileInfo?->getUri();
     }
 
-    public function getFileInfo(): FileInfoInterface
+    public function getFileInfo(): ?FileInfoInterface
     {
         return $this->fileInfo;
-    }
-
-    public function withFileInfo(FileInfoInterface $fileInfo): self
-    {
-        $file = clone $this;
-        $file->fileInfo = $fileInfo;
-
-        return $file;
-    }
-
-    public function getError(): ?string
-    {
-        return $this->error;
-    }
-
-    public function setError(string $errorMessage): void
-    {
-        $this->error = $errorMessage;
     }
 
     public function isValid(): bool
     {
         return empty($this->error);
+    }
+
+    public function getError(): ?string
+    {
+        return $this->error;
     }
 
     public function toMetadata(): array

@@ -13,7 +13,6 @@ use Smol\UploaderBundle\Context\UploaderContext;
 use Smol\UploaderBundle\File\File;
 use Smol\UploaderBundle\File\FileInterface;
 use Smol\UploaderBundle\File\Metadata\MetadataEncoderInterface;
-use Smol\UploaderBundle\File\PersistedObjectFile;
 use Smol\UploaderBundle\FileInfo\TemporaryFileInfo;
 use Smol\UploaderBundle\FileInfo\UploadedFileInfo;
 use Smol\UploaderBundle\Validation\ValidationException;
@@ -70,11 +69,9 @@ class UploadableFieldSubscriber implements EventSubscriberInterface
         $sfUploadedFile = $submittedData['_upload'] ?? null;
         $this->handleUploadedFile($sfUploadedFile);
 
-        if ($this->file) {
-            if ($this->file->getError()) {
-                $message = $this->file->getError();
-                $form->addError(new FormError($message));
-            }
+        if ($this->file?->getError()) {
+            $message = $this->file->getError();
+            $form->addError(new FormError($message));
         }
 
         $event->setData([
@@ -99,14 +96,14 @@ class UploadableFieldSubscriber implements EventSubscriberInterface
             $uploadedFileInfo = new UploadedFileInfo($sfUploadedFile);
         }
 
-        $this->file = new File($uploadedFileInfo);
+        $this->file = new File(fileInfo: $uploadedFileInfo);
 
         try {
             $this->storeFileTemporary($this->file);
         } catch (ValidationException $exception) {
             $message = $exception->getMessage();
 
-            $this->file->setError($message);
+            $this->file = new File(error: $message);
         }
     }
 
@@ -125,7 +122,7 @@ class UploadableFieldSubscriber implements EventSubscriberInterface
 
         $temporaryStorage = $this->uploaderContext->getTemporaryStorage();
         $temporaryFileInfo = $temporaryStorage->store($file->getFileInfo(), $this->uploadableField);
-        $this->file = $this->file->withFileInfo($temporaryFileInfo);
+        $this->file = new File(fileInfo: $temporaryFileInfo);
     }
 
     private function validateFile(FileInterface $file): ConstraintViolationListInterface
@@ -161,7 +158,7 @@ class UploadableFieldSubscriber implements EventSubscriberInterface
 
             $temporaryFileInfo = $temporaryStorage->get($fileInfo);
 
-            return new File($temporaryFileInfo);
+            return new File(fileInfo: $temporaryFileInfo);
         }
 
         if ($this->initialFile && $this->initialFile->toMetadata() === $fileMetadata) {

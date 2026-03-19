@@ -10,14 +10,14 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Smol\UploaderBundle\Accessor\UploadablePropertyAccessor;
 use Smol\UploaderBundle\Attribute\AttributeReader;
 use Smol\UploaderBundle\Context\UploaderContextsManager;
 use Smol\UploaderBundle\EventListener\DoctrineOrmSubscriber;
-use Smol\UploaderBundle\File\Metadata\UrlSafeBase64JsonMetadataEncoder;
 use Smol\UploaderBundle\File\Metadata\MetadataEncoderInterface;
-use Smol\UploaderBundle\FileUploadableFieldAccessor;
-use Smol\UploaderBundle\Form\Type\UploadableFieldType;
+use Smol\UploaderBundle\File\Metadata\UrlSafeBase64JsonMetadataEncoder;
 use Smol\UploaderBundle\Form\Type\UploadableCollectionType;
+use Smol\UploaderBundle\Form\Type\UploadableFieldType;
 use Smol\UploaderBundle\Form\Type\UploadableType;
 
 return static function (ContainerConfigurator $containerConfigurator): void {
@@ -40,7 +40,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $services->alias(MetadataEncoderInterface::class, 'smol_uploader.metadata_encoder.url_safe_base64_json');
 
     // Accessors
-    $services->set(FileUploadableFieldAccessor::class);
+    $services->set(UploadablePropertyAccessor::class);
 
     // Contexts
     $services->set('smol_uploader.contexts_manager', UploaderContextsManager::class);

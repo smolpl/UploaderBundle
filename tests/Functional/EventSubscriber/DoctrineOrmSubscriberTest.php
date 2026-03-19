@@ -7,8 +7,6 @@ use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamDirectory;
 use org\bovigo\vfs\visitor\vfsStreamStructureVisitor;
 use Smol\UploaderBundle\File\File;
-use Smol\UploaderBundle\File\PersistedObjectFile;
-use Smol\UploaderBundle\FileInfo\DummyFileInfo;
 use Smol\UploaderBundle\FileInfo\FilesystemFileInfo;
 use Smol\UploaderBundle\FileInfo\TemporaryFileInfo;
 use Smol\UploaderBundle\FileInfo\UploadedFileInfo;
@@ -42,7 +40,7 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
         self::bootKernel();
 
         $storedFile = new FilesystemFileInfo('temp1.txt', new \SplFileInfo($this->filesystem->getChild('temporary/temp1.txt')->url()));
-        $temporaryFile = new File(new TemporaryFileInfo($storedFile, 'foo.txt'));
+        $temporaryFile = new File(fileInfo: new TemporaryFileInfo($storedFile, 'foo.txt'));
         $entity = new EntityWithFile(file: $temporaryFile);
 
         $this->getEntityManager()->persist($entity);
@@ -50,8 +48,7 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
 
         self::assertNotNull($entity->id);
         self::assertSame('/upload/entity_prefix/foo.txt', $entity->url);
-        self::assertInstanceOf(PersistedObjectFile::class, $entity->getFile());
-        self::assertSame($entity, $entity->getFile()->getObject());
+        self::assertInstanceOf(File::class, $entity->getFile());
         self::assertInstanceOf(FilesystemFileInfo::class, $entity->getFile()->getFileInfo());
         self::assertSame('foo.txt', $entity->getFile()->getFileInfo()->getName());
         self::assertSame('entity_prefix/foo.txt', $entity->getFile()->getFileInfo()->getUri());
@@ -74,7 +71,7 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
         self::bootKernel();
 
         $sfUploadedFile = new UploadedFile($this->filesystem->getChild('temporary/temp1.txt')->url(), 'foo.txt', test: true);
-        $temporaryFile = new File(new UploadedFileInfo($sfUploadedFile));
+        $temporaryFile = new File(fileInfo: new UploadedFileInfo($sfUploadedFile));
         $entity = new EntityWithFile(file: $temporaryFile);
 
         $this->getEntityManager()->persist($entity);
@@ -82,8 +79,7 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
 
         self::assertNotNull($entity->id);
         self::assertSame('/upload/entity_prefix/foo.txt', $entity->url);
-        self::assertInstanceOf(PersistedObjectFile::class, $entity->getFile());
-        self::assertSame($entity, $entity->getFile()->getObject());
+        self::assertInstanceOf(File::class, $entity->getFile());
         self::assertInstanceOf(FilesystemFileInfo::class, $entity->getFile()->getFileInfo());
         self::assertSame('foo.txt', $entity->getFile()->getFileInfo()->getName());
         self::assertSame('entity_prefix/foo.txt', $entity->getFile()->getFileInfo()->getUri());
@@ -107,15 +103,14 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
 
         $entity = $this->getEntityManager()->getRepository(EntityWithFile::class)->findOneBy([]);
         $sfUploadedFile = new UploadedFile($this->filesystem->getChild('temporary/temp2.txt')->url(), 'foo2.txt', test: true);
-        $temporaryFile = new File(new UploadedFileInfo($sfUploadedFile));
+        $temporaryFile = new File(fileInfo: new UploadedFileInfo($sfUploadedFile));
         $entity->setFile($temporaryFile);
 
         $this->getEntityManager()->flush();
 
         self::assertNotNull($entity->id);
         self::assertSame('/upload/entity_prefix/foo2.txt', $entity->url);
-        self::assertInstanceOf(PersistedObjectFile::class, $entity->getFile());
-        self::assertSame($entity, $entity->getFile()->getObject());
+        self::assertInstanceOf(File::class, $entity->getFile());
         self::assertInstanceOf(FilesystemFileInfo::class, $entity->getFile()->getFileInfo());
         self::assertSame('foo2.txt', $entity->getFile()->getFileInfo()->getName());
         self::assertSame('entity_prefix/foo2.txt', $entity->getFile()->getFileInfo()->getUri());
@@ -141,7 +136,7 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
         $this->getEntityManager()->remove($entity);
         $this->getEntityManager()->flush();
 
-        self::assertSame('/upload/entity_prefix/foo.txt', $entity->url);
+        self::assertNull($entity->url);
         self::assertNull($entity->getFile());
         $this->assertEquals([
             'tmp' => [
@@ -165,8 +160,10 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
         $entity = $this->getEntityManager()->getRepository(EntityWithFile::class)->findOneBy([]);
         self::assertNotNull($entity->id);
         self::assertSame('/upload/entity_prefix/foo.txt', $entity->url);
-        self::assertInstanceOf(PersistedObjectFile::class, $entity->getFile());
-        self::assertSame($entity, $entity->getFile()->getObject());
+        self::assertInstanceOf(File::class, $entity->getFile());
+        self::assertSame('foo.txt', $entity->getFile()->getName());
+        self::assertSame('entity_prefix/foo.txt', $entity->getFile()->getValue());
+        self::assertNull($entity->getFile()->getError());
         self::assertInstanceOf(FilesystemFileInfo::class, $entity->getFile()->getFileInfo());
         self::assertSame('foo.txt', $entity->getFile()->getFileInfo()->getName());
         self::assertSame('entity_prefix/foo.txt', $entity->getFile()->getFileInfo()->getUri());
@@ -197,12 +194,11 @@ class DoctrineOrmSubscriberTest extends KernelTestCase {
         $entity = $this->getEntityManager()->find(EntityWithFile::class, $entity->id);
         self::assertNotNull($entity->id);
         self::assertSame('/upload/entity_prefix/not_exists.txt', $entity->url);
-        self::assertInstanceOf(PersistedObjectFile::class, $entity->getFile());
-        self::assertSame($entity, $entity->getFile()->getObject());
+        self::assertInstanceOf(File::class, $entity->getFile());
+        self::assertSame('not_exists.txt', $entity->getFile()->getName());
+        self::assertNull($entity->getFile()->getValue());
         self::assertSame('File not exists!', $entity->getFile()->getError());
-        self::assertInstanceOf(DummyFileInfo::class, $entity->getFile()->getFileInfo());
-        self::assertSame('dummy', $entity->getFile()->getFileInfo()->getName());
-        self::assertSame('entity_prefix/not_exists.txt', $entity->getFile()->getFileInfo()->getUri());
+        self::assertNull($entity->getFile()->getFileInfo());
     }
 
     private function getEntityManager(): EntityManagerInterface

@@ -35,21 +35,21 @@
             <div class="smol-uploader__file__inner">
                 {% set fileView = form.vars.file_view|default %}
                 {% if file %}
-                    {% if fileView == 'image' and file.fileInfo.publicUrl %}
+                    {% if fileView == 'image' and file.fileInfo.publicUrl|default %}
                         <div class="smol-uploader__file__image">
-                            <img src="{{ file.fileInfo.publicUrl }}" alt="{{ file.fileInfo.name }}"/>
+                            <img src="{{ file.fileInfo.publicUrl }}" alt="{{ file.name }}"/>
                         </div>
                     {% else %}
                         <div class="smol-uploader__file__default">
                             <div class="smol-uploader__file__name">
-                                {{ file.fileInfo.name }}
+                                {{ file.name|default }}
                             </div>
                         </div>
                     {% endif %}
 
                     {% if file.error %}
                         <div class="smol-uploader__file__error">
-                            {{ file.error }}
+                            {{ file.error|trans }}
                         </div>
                     {% endif %}
                 {% endif %}

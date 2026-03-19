@@ -9,8 +9,8 @@
 namespace Smol\UploaderBundle\Context;
 
 use Smol\UploaderBundle\ObjectStorage\ObjectStorageInterface;
-use Smol\UploaderBundle\ObjectStorage\PropertyValueResolverInterface;
 use Smol\UploaderBundle\TemporaryStorage\TemporaryStorageInterface;
+use Smol\UploaderBundle\UriValue\Transformer\UriTransformerInterface;
 
 readonly class UploaderContext
 {
@@ -18,7 +18,7 @@ readonly class UploaderContext
         private string $name,
         private ObjectStorageInterface $objectStorage,
         private TemporaryStorageInterface $temporaryStorage,
-        private PropertyValueResolverInterface $propertyValueResolver,
+        private UriTransformerInterface $modelUriTransformer,
     ) {
     }
 
@@ -37,8 +37,8 @@ readonly class UploaderContext
         return $this->temporaryStorage;
     }
 
-    public function getPropertyValueResolver(): PropertyValueResolverInterface
+    public function getModelUriTransformer(): UriTransformerInterface
     {
-        return $this->propertyValueResolver;
+        return $this->modelUriTransformer;
     }
 }

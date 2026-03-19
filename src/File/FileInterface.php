@@ -12,14 +12,13 @@ use Smol\UploaderBundle\FileInfo\FileInfoInterface;
 
 interface FileInterface
 {
+    public function getName(): ?string;
     public function getValue(): ?string;
 
-    public function getFileInfo(): FileInfoInterface;
-    public function withFileInfo(FileInfoInterface $fileInfo): self;
+    public function getFileInfo(): ?FileInfoInterface;
 
     public function isValid(): bool;
     public function getError(): ?string;
-    public function setError(string $errorMessage): void;
 
     public function toMetadata(): array;
 }

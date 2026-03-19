@@ -11,24 +11,24 @@ use Smol\UploaderBundle\Context\UploaderContext;
 use Smol\UploaderBundle\Context\UploaderContextsManager;
 use Smol\UploaderBundle\File\File;
 use Smol\UploaderBundle\File\FileInterface;
-use Smol\UploaderBundle\File\Metadata\UrlSafeBase64JsonMetadataEncoder;
 use Smol\UploaderBundle\File\Metadata\MetadataEncoderInterface;
+use Smol\UploaderBundle\File\Metadata\UrlSafeBase64JsonMetadataEncoder;
 use Smol\UploaderBundle\FileInfo\DummyFileInfo;
 use Smol\UploaderBundle\FileInfo\FileInfoInterface;
 use Smol\UploaderBundle\FileInfo\TemporaryFileInfo;
 use Smol\UploaderBundle\FileStorage\ArrayStorage;
-use Smol\UploaderBundle\Form\Type\UploadableType;
-use Smol\UploaderBundle\Form\Type\UploadableFieldType;
 use Smol\UploaderBundle\Form\Type\UploadableCollectionType;
+use Smol\UploaderBundle\Form\Type\UploadableFieldType;
+use Smol\UploaderBundle\Form\Type\UploadableType;
 use Smol\UploaderBundle\Namer\IncrementalNamer;
 use Smol\UploaderBundle\ObjectStorage\ObjectStorage;
-use Smol\UploaderBundle\ObjectStorage\PrefixValueResolver;
 use Smol\UploaderBundle\Routing\UrlGeneratorInterface;
 use Smol\UploaderBundle\TemporaryStorage\TemporaryStorage;
 use Smol\UploaderBundle\Tests\Fixtures\ObjectWithFile;
 use Smol\UploaderBundle\Tests\Fixtures\ObjectWithImageFile;
 use Smol\UploaderBundle\Tests\Utils\FormTypeAssertionsTrait;
-use Smol\UploaderBundle\UriGenerator\UriGenerator;
+use Smol\UploaderBundle\UriValue\Transformer\PrefixUriTransformer;
+use Smol\UploaderBundle\UriValue\Generator\UriGenerator;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\PreloadedExtension;
@@ -64,7 +64,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
                 'default',
                 new ObjectStorage($this->objectStorage, new UriGenerator(new IncrementalNamer('object'))),
                 new TemporaryStorage($this->temporaryStorage, new IncrementalNamer('temp')),
-                new PrefixValueResolver('/public/'),
+                new PrefixUriTransformer('/public/'),
             ),
         );
 
@@ -390,7 +390,7 @@ class UploadableCollectionTypeTest extends TypeTestCase
         $this->assertEquals($exceptedData, $form->getData());
 
         //simulate that temporary file is moved from temporary storage to object storage
-        $barFile = new File(new DummyFileInfo('bar.txt', 'text/plain'));
+        $barFile = new File(fileInfo: new DummyFileInfo('bar.txt', 'text/plain'));
         $form->getData()['foo']->setFile($barFile);
 
         //create form view
@@ -472,19 +472,22 @@ class UploadableCollectionTypeTest extends TypeTestCase
     {
         $storedFile = $this->temporaryStorage->store('temp1.txt', $fileInfo);
 
-        return new File(new TemporaryFileInfo($storedFile, $clientOriginalName));
+        return new File(fileInfo: new TemporaryFileInfo($storedFile, $clientOriginalName));
     }
 
     private function exceptTemporaryFile(string $tmpUri, UploadedFile $uploadedFile): FileInterface
     {
         return new File(
-            new TemporaryFileInfo(new DummyFileInfo($tmpUri, $uploadedFile->getMimeType()), $uploadedFile->getClientOriginalName()),
+            fileInfo: new TemporaryFileInfo(
+                new DummyFileInfo($tmpUri, $uploadedFile->getMimeType()),
+                $uploadedFile->getClientOriginalName()
+            ),
         );
     }
 
     private function createFile(FileInfoInterface $fileInfo): FileInterface
     {
-        return new File($fileInfo);
+        return new File(fileInfo: $fileInfo);
     }
 
     private function createUploadedFile(

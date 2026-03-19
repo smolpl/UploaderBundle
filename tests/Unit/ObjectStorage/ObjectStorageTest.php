@@ -12,14 +12,13 @@ use org\bovigo\vfs\vfsStreamDirectory;
 use org\bovigo\vfs\visitor\vfsStreamStructureVisitor;
 use Smol\UploaderBundle\Attribute\UploadableField;
 use Smol\UploaderBundle\File\File;
-use Smol\UploaderBundle\File\PersistedObjectFile;
 use Smol\UploaderBundle\FileInfo\FilesystemFileInfo;
 use Smol\UploaderBundle\FileInfo\TemporaryFileInfo;
 use Smol\UploaderBundle\FileStorage\FilesystemStorage;
 use Smol\UploaderBundle\Namer\IncrementalNamer;
 use Smol\UploaderBundle\ObjectStorage\ObjectStorage;
 use Smol\UploaderBundle\Routing\PathUrlGenerator;
-use Smol\UploaderBundle\UriGenerator\UriGenerator;
+use Smol\UploaderBundle\UriValue\Generator\UriGenerator;
 use Symfony\Component\Form\Test\TypeTestCase;
 
 class ObjectStorageTest extends TypeTestCase
@@ -51,13 +50,19 @@ class ObjectStorageTest extends TypeTestCase
                 'temp1.txt' => 'temp1'
             ],
         ], $this->filesystem);
-        $file = new File(new TemporaryFileInfo(new FilesystemFileInfo('temp1.txt', new \SplFileInfo($this->filesystem->getChild('temporaries/temp1.txt')->url())), 'client.txt'));
+        $file = new File(
+            fileInfo: new TemporaryFileInfo(
+                new FilesystemFileInfo(
+                    'temp1.txt',
+                    new \SplFileInfo($this->filesystem->getChild('temporaries/temp1.txt')->url())
+                ), 'client.txt'
+            )
+        );
         $object = new \stdClass();
 
         $storedFile = $this->objectStorage->store($object, $file, new UploadableField('foo', 'fileProp'));
 
-        self::assertInstanceOf(PersistedObjectFile::class, $storedFile);
-        self::assertEquals($object, $storedFile->getObject());
+        self::assertInstanceOf(File::class, $storedFile);
         self::assertEquals(null, $storedFile->getError());
         self::assertEquals('foo/object1.txt', $storedFile->getValue());
         $fileInfo = $storedFile->getFileInfo();
@@ -92,8 +97,7 @@ class ObjectStorageTest extends TypeTestCase
 
         $storedFile = $this->objectStorage->get($object, 'foo/object1.txt', new UploadableField('foo', 'fileProp'));
 
-        self::assertInstanceOf(PersistedObjectFile::class, $storedFile);
-        self::assertEquals($object, $storedFile->getObject());
+        self::assertInstanceOf(File::class, $storedFile);
         self::assertEquals(null, $storedFile->getError());
         self::assertEquals('foo/object1.txt', $storedFile->getValue());
         $fileInfo = $storedFile->getFileInfo();

@@ -9,16 +9,16 @@
 namespace Smol\UploaderBundle\DependencyInjection;
 
 use RuntimeException;
+use Smol\UploaderBundle\Context\UploaderContext;
 use Smol\UploaderBundle\FileStorage\FilesystemStorage;
 use Smol\UploaderBundle\Namer\ClientFilenameNamer;
 use Smol\UploaderBundle\Namer\UidNamer;
 use Smol\UploaderBundle\ObjectStorage\ObjectStorage;
-use Smol\UploaderBundle\ObjectStorage\PrefixValueResolver;
 use Smol\UploaderBundle\Routing\NullUrlGenerator;
 use Smol\UploaderBundle\Routing\PathUrlGenerator;
-use Smol\UploaderBundle\Context\UploaderContext;
 use Smol\UploaderBundle\TemporaryStorage\TemporaryStorage;
-use Smol\UploaderBundle\UriGenerator\UriGenerator;
+use Smol\UploaderBundle\UriValue\Transformer\PrefixUriTransformer;
+use Smol\UploaderBundle\UriValue\Generator\UriGenerator;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -94,7 +94,7 @@ class SmolUploaderExtension extends Extension implements PrependExtensionInterfa
                 new Reference('smol_uploader.storages.' . $contextConfig['temporary_storage']),
                 new Definition(UidNamer::class),
             ]),
-            new Definition(PrefixValueResolver::class, [
+            new Definition(PrefixUriTransformer::class, [
                 $contextConfig['value_prefix'],
             ]),
         ]);

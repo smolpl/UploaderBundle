@@ -6,13 +6,13 @@
  * @copyright    Copyright (c) 2026 Kamil Smolak
  */
 
-namespace Smol\UploaderBundle;
+namespace Smol\UploaderBundle\Accessor;
 
 use Smol\UploaderBundle\Attribute\AttributeReader;
 use Smol\UploaderBundle\File\FileInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
 
-readonly class FileUploadableFieldAccessor
+readonly class UploadablePropertyAccessor
 {
     private PropertyAccessor $propertyAccessor;
 
@@ -35,10 +35,20 @@ readonly class FileUploadableFieldAccessor
         $this->propertyAccessor->setValue($object, $filePropertyName, $file);
     }
 
+    public function getValue(object $object, string $propertyName): ?string
+    {
+        return $this->propertyAccessor->getValue($object, $propertyName);
+    }
+
+    public function setValue(object $object, string $propertyName, ?string $value): void
+    {
+        $this->propertyAccessor->setValue($object, $propertyName, $value);
+    }
+
     private function getFilePropertyName(object $object, string $propertyName): string
     {
         $fileUploadableField = $this->attributeReader->getUploadableField($object, $propertyName);
 
-        return $fileUploadableField->fileProperty ?: $propertyName;
+        return $fileUploadableField->fileProperty;
     }
 }

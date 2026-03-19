@@ -15,13 +15,12 @@ use Doctrine\ORM\Event\PrePersistEventArgs;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Events;
 use Exception;
+use Smol\UploaderBundle\Accessor\UploadablePropertyAccessor;
 use Smol\UploaderBundle\Attribute\AttributeReader;
 use Smol\UploaderBundle\Attribute\UploadableField;
-use Smol\UploaderBundle\File\FileInterface;
-use Smol\UploaderBundle\FileUploadableFieldAccessor;
 use Smol\UploaderBundle\Context\UploaderContextsManager;
+use Smol\UploaderBundle\File\FileInterface;
 use Symfony\Component\HttpFoundation\File\File;
-use Symfony\Component\PropertyAccess\PropertyAccessor;
 use UnexpectedValueException;
 
 #[AsDoctrineListener(Events::prePersist)]
@@ -30,14 +29,11 @@ use UnexpectedValueException;
 #[AsDoctrineListener(Events::postRemove)]
 readonly class DoctrineOrmSubscriber
 {
-    private PropertyAccessor $propertyAccessor;
-
     public function __construct(
-        private FileUploadableFieldAccessor $fileAccessor,
+        private UploadablePropertyAccessor $fileAccessor,
         private AttributeReader $fileUploadableReader,
         private UploaderContextsManager $uploaderContextsManager,
     ) {
-        $this->propertyAccessor = new PropertyAccessor();
     }
 
     /**
@@ -92,9 +88,9 @@ readonly class DoctrineOrmSubscriber
         }
     }
 
-    private function uploadFile(object $entity, UploadableField $fileUploadableField): void
+    private function uploadFile(object $entity, UploadableField $uploadableField): void
     {
-        $propertyName = $fileUploadableField->propertyPath;
+        $propertyName = $uploadableField->propertyPath;
         $fileObject = $this->fileAccessor->getFile($entity, $propertyName);
         if (!$fileObject) {
             return;
@@ -112,33 +108,38 @@ readonly class DoctrineOrmSubscriber
             );
         }
 
-        $uploaderContext = $this->uploaderContextsManager->get($fileUploadableField->context);
+        $uploaderContext = $this->uploaderContextsManager->get($uploadableField->context);
+
         $objectStorage = $uploaderContext->getObjectStorage();
-        $fileObject = $objectStorage->store($entity, $fileObject, $fileUploadableField);
+        $fileObject = $objectStorage->store($entity, $fileObject, $uploadableField);
         $this->fileAccessor->setFile($entity, $propertyName, $fileObject);
 
-        $propertyValueResolver = $uploaderContext->getPropertyValueResolver();
-        $value = $propertyValueResolver->create($fileObject->getFileInfo(), $fileUploadableField, $uploaderContext);
-        $this->propertyAccessor->setValue($entity, $propertyName, $value);
+        $modelUriTransformer = $uploaderContext->getModelUriTransformer();
+        $uriValue = $modelUriTransformer->transform($fileObject->getFileInfo(), $uploadableField, $uploaderContext);
+        $this->fileAccessor->setValue($entity, $propertyName, $uriValue);
     }
 
-    private function loadFile(object $entity, UploadableField $fileUploadableField): void
+    private function loadFile(object $entity, UploadableField $uploadableField): void
     {
-        $propertyValue = $this->propertyAccessor->getValue($entity, $fileUploadableField->propertyPath);
-        if (!$propertyValue) {
+        $propertyName = $uploadableField->propertyPath;
+        $uriValue = $this->fileAccessor->getValue($entity, $propertyName);
+        if (!$uriValue) {
             return;
         }
 
-        $uploaderContext = $this->uploaderContextsManager->get($fileUploadableField->context);
+        $uploaderContext = $this->uploaderContextsManager->get($uploadableField->context);
+
+        $modelUriTransformer = $uploaderContext->getModelUriTransformer();
+        $fileUri = $modelUriTransformer->reverseTransform($uriValue, $uploadableField, $uploaderContext);
+
         $objectStorage = $uploaderContext->getObjectStorage();
-        $propertyValueResolver = $uploaderContext->getPropertyValueResolver();
-        $fileUri = $propertyValueResolver->resolve($propertyValue, $fileUploadableField, $uploaderContext);
-        $fileObject = $objectStorage->get($entity, $fileUri, $fileUploadableField);
-        $this->fileAccessor->setFile($entity, $fileUploadableField->propertyPath, $fileObject);
+        $fileObject = $objectStorage->get($entity, $fileUri, $uploadableField);
+        $this->fileAccessor->setFile($entity, $propertyName, $fileObject);
     }
 
     private function removeFile(object $entity, string $propertyName): void
     {
         $this->fileAccessor->setFile($entity, $propertyName, null);
+        $this->fileAccessor->setValue($entity, $propertyName, null);
     }
 }
