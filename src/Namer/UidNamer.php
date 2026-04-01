@@ -8,12 +8,12 @@
 
 namespace Smol\UploaderBundle\Namer;
 
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 use Symfony\Component\Uid\Ulid;
 
 class UidNamer extends AbstractNamer
 {
-    public function createFilename(FileInfoInterface $fileInfo): string
+    public function createFilename(FileInterface $file): string
     {
         return (new Ulid())->toRfc4122();
     }

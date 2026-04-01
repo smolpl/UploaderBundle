@@ -10,10 +10,10 @@ namespace Smol\UploaderBundle\FileStorage;
 
 use OutOfBoundsException;
 use RuntimeException;
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
-use Smol\UploaderBundle\FileInfo\FilesystemFileInfo;
-use Smol\UploaderBundle\FileInfo\TemporaryFileInfo;
-use Smol\UploaderBundle\FileInfo\UploadedFileInfo;
+use Smol\UploaderBundle\File\FileInterface;
+use Smol\UploaderBundle\File\FilesystemFile;
+use Smol\UploaderBundle\File\TemporaryFile;
+use Smol\UploaderBundle\File\UploadedFile;
 use Smol\UploaderBundle\Routing\UrlGeneratorInterface;
 use SplFileInfo;
 use Symfony\Component\Filesystem\Filesystem;
@@ -39,36 +39,36 @@ readonly class FilesystemStorage implements FileStorageInterface, CleanableFileS
         $this->filesystem = new Filesystem();
     }
 
-    public function store(string $fileUri, FileInfoInterface $fileInfo): FileInfoInterface
+    public function store(string $fileUri, FileInterface $file): FileInterface
     {
         if ($this->has($fileUri)) {
-            return $this->get($fileUri);
+            throw new UnexpectedValueException(sprintf('File at path: "%s" already exists!', $fileUri));
         }
 
         $filePath = $this->makeFilePath($fileUri);
         $this->assertBasePath($filePath);
 
-        if ($fileInfo instanceof UploadedFileInfo) {
-            $sfFile = $fileInfo->getUploadedFile()->move(dirname($filePath), basename($filePath));
-            return $this->createFileInfoObject($fileUri, $sfFile);
+        if ($file instanceof UploadedFile) {
+            $sfFile = $file->getUploadedFile()->move(dirname($filePath), basename($filePath));
+            return $this->createFilesystemFile($fileUri, $sfFile);
         }
 
-        if ($fileInfo instanceof TemporaryFileInfo) {
-            $tmpFileInfo = $fileInfo->getInner();
+        if ($file instanceof TemporaryFile) {
+            $tmpFile = $file->getInner();
 
-            if ($tmpFileInfo instanceof FilesystemFileInfo) {
+            if ($tmpFile instanceof FilesystemFile) {
                 $this->filesystem->mkdir(dirname($filePath));
-                $this->filesystem->rename($tmpFileInfo->getSplFileInfo()->getPathname(), $filePath);
-                return $this->createFileInfoObject($fileUri, new SplFileInfo($filePath));
+                $this->filesystem->rename($tmpFile->getSplFileInfo()->getPathname(), $filePath);
+                return $this->createFilesystemFile($fileUri, new SplFileInfo($filePath));
             }
 
             throw new UnexpectedValueException(
-                sprintf('Cannot store temporary file %s in storage %s', $tmpFileInfo::class, self::class)
+                sprintf('Cannot store temporary file %s in storage %s', $tmpFile::class, self::class)
             );
         }
 
         throw new UnexpectedValueException(
-            sprintf('Cannot store file %s in storage %s', $fileInfo::class, self::class)
+            sprintf('Cannot store file %s in storage %s', $file::class, self::class)
         );
     }
 
@@ -79,14 +79,14 @@ readonly class FilesystemStorage implements FileStorageInterface, CleanableFileS
         unlink($path);
     }
 
-    public function get(string $fileUri): ?FileInfoInterface
+    public function get(string $fileUri): ?FileInterface
     {
         $path = $this->makeFilePath($fileUri);
         if (!$this->has($fileUri)) {
             throw new UnexpectedValueException(sprintf('File at path: "%s" not found!', $path));
         }
 
-        return $this->createFileInfoObject($fileUri, new SplFileInfo($path));
+        return $this->createFilesystemFile($fileUri, new SplFileInfo($path));
     }
 
     public function has(string $fileUri): bool
@@ -113,13 +113,13 @@ readonly class FilesystemStorage implements FileStorageInterface, CleanableFileS
         return Path::join($this->directory, $fileName);
     }
 
-    private function createFileInfoObject(string $fileUri, SplFileInfo $splFileInfo): FileInfoInterface
+    private function createFilesystemFile(string $fileUri, SplFileInfo $splFileInfo): FileInterface
     {
-        $fileInfo = new FilesystemFileInfo($fileUri, $splFileInfo);
-        $fileInfo->setPublicUrl($this->publicUrlGenerator->generate($fileInfo));
-        $fileInfo->setDeleteUrl($this->removeUrlGenerator->generate($fileInfo));
+        $file = new FilesystemFile($fileUri, $splFileInfo);
+        $file->setPublicUrl($this->publicUrlGenerator->generate($file));
+        $file->setDeleteUrl($this->removeUrlGenerator->generate($file));
 
-        return $fileInfo;
+        return $file;
     }
 
     private function assertBasePath(string $filePath): void

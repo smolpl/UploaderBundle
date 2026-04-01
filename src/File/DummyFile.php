@@ -6,12 +6,10 @@
  * @copyright    Copyright (c) 2026 Kamil Smolak
  */
 
-namespace Smol\UploaderBundle\FileInfo;
+namespace Smol\UploaderBundle\File;
 
-class DummyFileInfo extends AbstractFileInfo
+class DummyFile extends AbstractFile
 {
-    private string $name = 'dummy';
-
     public function __construct(
         private readonly string $uri,
         private readonly string $mimeType = 'unknown',
@@ -25,12 +23,12 @@ class DummyFileInfo extends AbstractFileInfo
 
     public function getName(): string
     {
-        return $this->name;
+        return basename($this->uri);
     }
 
     public function getExtension(): string
     {
-        return pathinfo($this->name, PATHINFO_EXTENSION);
+        return pathinfo($this->uri, PATHINFO_EXTENSION);
     }
 
     public function getSize(): int

@@ -7,21 +7,20 @@
 
 namespace Smol\UploaderBundle\Form\EventSubscriber;
 
-use LogicException;
 use Smol\UploaderBundle\Attribute\UploadableField;
 use Smol\UploaderBundle\Context\UploaderContext;
-use Smol\UploaderBundle\File\File;
+use Smol\UploaderBundle\File\ErrorFile;
 use Smol\UploaderBundle\File\FileInterface;
 use Smol\UploaderBundle\File\Metadata\MetadataEncoderInterface;
-use Smol\UploaderBundle\FileInfo\TemporaryFileInfo;
-use Smol\UploaderBundle\FileInfo\UploadedFileInfo;
+use Smol\UploaderBundle\File\TemporaryFile;
+use Smol\UploaderBundle\File\UploadedFile;
 use Smol\UploaderBundle\Validation\ValidationException;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\File\UploadedFile as sfUploadedFile;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -84,33 +83,33 @@ class UploadableFieldSubscriber implements EventSubscriberInterface
         $event->setData($this->file);
     }
 
-    private function handleUploadedFile(UploadedFile|array|null $sfUploadedFile): void
+    private function handleUploadedFile(sfUploadedFile|array|null $sfUploadedFile): void
     {
         if (!$sfUploadedFile) {
             return;
         }
 
         if (is_array($sfUploadedFile)) {
-            $uploadedFileInfo = UploadedFileInfo::createFromArray($sfUploadedFile);
+            $uploadedFile = UploadedFile::createFromArray($sfUploadedFile);
         } else {
-            $uploadedFileInfo = new UploadedFileInfo($sfUploadedFile);
+            $uploadedFile = new UploadedFile($sfUploadedFile);
         }
 
-        $this->file = new File(fileInfo: $uploadedFileInfo);
+        $this->file = $uploadedFile;
 
         try {
             $this->storeFileTemporary($this->file);
         } catch (ValidationException $exception) {
             $message = $exception->getMessage();
 
-            $this->file = new File(error: $message);
+            $this->file = new ErrorFile(error: $message);
         }
     }
 
     /**
      * @throws ValidationException
      */
-    private function storeFileTemporary(FileInterface $file): void
+    private function storeFileTemporary(UploadedFile $file): void
     {
         $errorList = $this->validateFile($file);
 
@@ -121,18 +120,11 @@ class UploadableFieldSubscriber implements EventSubscriberInterface
         }
 
         $temporaryStorage = $this->uploaderContext->getTemporaryStorage();
-        $temporaryFileInfo = $temporaryStorage->store($file->getFileInfo(), $this->uploadableField);
-        $this->file = new File(fileInfo: $temporaryFileInfo);
+        $this->file = $temporaryStorage->store($file, $this->uploadableField);
     }
 
-    private function validateFile(FileInterface $file): ConstraintViolationListInterface
+    private function validateFile(UploadedFile $uploadedFile): ConstraintViolationListInterface
     {
-        $uploadedFile = $file->getFileInfo();
-
-        if (!$uploadedFile instanceof UploadedFileInfo) {
-            throw new LogicException(sprintf('File info must be instance of %s', UploadedFileInfo::class));
-        }
-
         return $this->validator->validate($uploadedFile->getUploadedFile(), $this->uploadableField->fileConstraints);
     }
 
@@ -143,22 +135,18 @@ class UploadableFieldSubscriber implements EventSubscriberInterface
         }
 
         $fileMetadata = $this->metadataEncoder->fromEncodedString($fileMetadataRaw);
-
-        $fileInfo = $fileMetadata['fileInfo'] ?? [];
-        $type = $fileInfo['type'] ?? null;
-        if ($type === TemporaryFileInfo::TYPE) {
+        $type = $fileMetadata['type'] ?? null;
+        if ($type === TemporaryFile::TYPE) {
             //from temporary storage
             $temporaryStorage = $this->uploaderContext->getTemporaryStorage();
 
-            if (!$temporaryStorage->has($fileInfo)) {
+            if (!$temporaryStorage->has($fileMetadata)) {
                 $form->addError(new FormError('File not found!'));
 
                 return null;
             }
 
-            $temporaryFileInfo = $temporaryStorage->get($fileInfo);
-
-            return new File(fileInfo: $temporaryFileInfo);
+            return $temporaryStorage->get($fileMetadata);
         }
 
         if ($this->initialFile && $this->initialFile->toMetadata() === $fileMetadata) {

@@ -9,10 +9,10 @@
 namespace Smol\UploaderBundle\ObjectStorage;
 
 use Smol\UploaderBundle\Attribute\UploadableField;
-use Smol\UploaderBundle\File\File;
+use Smol\UploaderBundle\File\ErrorFile;
 use Smol\UploaderBundle\File\FileInterface;
-use Smol\UploaderBundle\FileInfo\TemporaryFileInfo;
-use Smol\UploaderBundle\FileInfo\UploadedFileInfo;
+use Smol\UploaderBundle\File\TemporaryFile;
+use Smol\UploaderBundle\File\UploadedFile;
 use Smol\UploaderBundle\FileStorage\FileStorageInterface;
 use Smol\UploaderBundle\UriValue\Generator\UriGeneratorInterface;
 
@@ -26,13 +26,9 @@ readonly class ObjectStorage implements ObjectStorageInterface
 
     public function store(object $object, FileInterface $file, UploadableField $fileUploadableField): FileInterface
     {
-        $fileInfo = $file->getFileInfo();
-
-        if ($fileInfo instanceof TemporaryFileInfo || $fileInfo instanceof UploadedFileInfo) {
-            $fileUri = $this->uriGenerator->generate($fileInfo, $fileUploadableField);
-            $this->fileStorage->store($fileUri, $fileInfo);
-
-            return $this->get($object, $fileUri, $fileUploadableField);
+        if ($file instanceof TemporaryFile || $file instanceof UploadedFile) {
+            $fileUri = $this->uriGenerator->generate($file, $fileUploadableField);
+            return $this->fileStorage->store($fileUri, $file);
         }
 
         return $file;
@@ -46,12 +42,10 @@ readonly class ObjectStorage implements ObjectStorageInterface
     public function get(object $object, string $fileUri, UploadableField $fileUploadableField): FileInterface
     {
         if ($this->fileStorage->has($fileUri)) {
-            $fileInfo = $this->fileStorage->get($fileUri);
-
-            return new File(fileInfo: $fileInfo);
+            return $this->fileStorage->get($fileUri);
         }
 
-        return new File(name: basename($fileUri), error: 'File not exists!');
+        return new ErrorFile(name: basename($fileUri), error: 'File not exists!');
     }
 
     public function remove(object $object, string $fileUri, UploadableField $fileUploadableField): void

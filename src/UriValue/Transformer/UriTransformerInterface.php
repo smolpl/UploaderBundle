@@ -10,10 +10,10 @@ namespace Smol\UploaderBundle\UriValue\Transformer;
 
 use Smol\UploaderBundle\Attribute\UploadableField;
 use Smol\UploaderBundle\Context\UploaderContext;
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 
 interface UriTransformerInterface
 {
-    public function transform(FileInfoInterface $fileInfo, UploadableField $fileUploadableField, UploaderContext $context): string;
+    public function transform(FileInterface $file, UploadableField $fileUploadableField, UploaderContext $context): string;
     public function reverseTransform(string $value, UploadableField $fileUploadableField, UploaderContext $context): string;
 }

@@ -10,7 +10,7 @@ namespace Smol\UploaderBundle\UriValue\Transformer;
 
 use Smol\UploaderBundle\Attribute\UploadableField;
 use Smol\UploaderBundle\Context\UploaderContext;
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 
 readonly class PrefixUriTransformer implements UriTransformerInterface
 {
@@ -18,9 +18,9 @@ readonly class PrefixUriTransformer implements UriTransformerInterface
     {
     }
 
-    public function transform(FileInfoInterface $fileInfo, UploadableField $fileUploadableField, UploaderContext $context): string
+    public function transform(FileInterface $file, UploadableField $fileUploadableField, UploaderContext $context): string
     {
-        return $this->prefix . $fileInfo->getUri();
+        return $this->prefix . $file->getUri();
     }
 
     public function reverseTransform(string $value, UploadableField $fileUploadableField, UploaderContext $context): string

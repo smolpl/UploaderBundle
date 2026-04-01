@@ -8,29 +8,29 @@
 
 namespace Smol\UploaderBundle\FileStorage;
 
-use Smol\UploaderBundle\FileInfo\DummyFileInfo;
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\DummyFile;
+use Smol\UploaderBundle\File\FileInterface;
 
-class ArrayStorage implements FileStorageInterface
+class DummyStorage implements FileStorageInterface
 {
     public function __construct(
         /**
-         * @var array<string, FileInfoInterface>
+         * @var array<string, FileInterface>
          */
         private array $files = [],
     ) {
     }
 
-    public function store(string $fileUri, FileInfoInterface $fileInfo): FileInfoInterface
+    public function store(string $fileUri, FileInterface $file): FileInterface
     {
-        $dummyFileInfo = new DummyFileInfo($fileUri, $fileInfo->getMimeType());
-        $this->files[$fileUri] = $dummyFileInfo;
+        $dummyFile = new DummyFile($fileUri, $file->getMimeType());
+        $this->files[$fileUri] = $dummyFile;
 
-        return $dummyFileInfo;
+        return $dummyFile;
     }
 
     /**
-     * @return FileInfoInterface[]
+     * @return FileInterface[]
      */
     public function getAll(): array
     {
@@ -42,7 +42,7 @@ class ArrayStorage implements FileStorageInterface
         unset($this->files[$fileUri]);
     }
 
-    public function get(string $fileUri): ?FileInfoInterface
+    public function get(string $fileUri): ?FileInterface
     {
         return $this->files[$fileUri] ?? null;
     }

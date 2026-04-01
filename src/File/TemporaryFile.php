@@ -6,13 +6,13 @@
  * @copyright    Copyright (c) 2026 Kamil Smolak
  */
 
-namespace Smol\UploaderBundle\FileInfo;
+namespace Smol\UploaderBundle\File;
 
-class TemporaryFileInfo extends AbstractFileInfo
+class TemporaryFile extends AbstractFile
 {
     public const TYPE = 'temporary';
 
-    public static function fromMetadata(FileInfoInterface $storedFile, array $metadata): self
+    public static function fromMetadata(FileInterface $storedFile, array $metadata): self
     {
         $clientOriginalName = $metadata['clientOriginalName'] ?? $metadata['name'] ?? $storedFile->getName();
 
@@ -20,12 +20,12 @@ class TemporaryFileInfo extends AbstractFileInfo
     }
 
     public function __construct(
-        private readonly FileInfoInterface $tmpStoredFile,
+        private readonly FileInterface $tmpStoredFile,
         private readonly string $clientOriginalName,
     ) {
     }
 
-    public function getInner(): FileInfoInterface
+    public function getInner(): FileInterface
     {
         return $this->tmpStoredFile;
     }
@@ -35,9 +35,9 @@ class TemporaryFileInfo extends AbstractFileInfo
         return $this->tmpStoredFile->getUri();
     }
 
-    public function getName(): string
+    public function getName(): ?string
     {
-        return $this->clientOriginalName;
+        return $this->clientOriginalName ?? $this->tmpStoredFile->getName();
     }
 
     public function getExtension(): string

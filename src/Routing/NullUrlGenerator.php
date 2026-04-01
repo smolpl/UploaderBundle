@@ -8,11 +8,11 @@
 
 namespace Smol\UploaderBundle\Routing;
 
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 
 class NullUrlGenerator implements UrlGeneratorInterface
 {
-    public function generate(FileInfoInterface $fileInfo): ?string
+    public function generate(FileInterface $file): ?string
     {
         return null;
     }

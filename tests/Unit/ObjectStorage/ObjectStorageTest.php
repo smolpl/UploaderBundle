@@ -11,9 +11,8 @@ use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamDirectory;
 use org\bovigo\vfs\visitor\vfsStreamStructureVisitor;
 use Smol\UploaderBundle\Attribute\UploadableField;
-use Smol\UploaderBundle\File\File;
-use Smol\UploaderBundle\FileInfo\FilesystemFileInfo;
-use Smol\UploaderBundle\FileInfo\TemporaryFileInfo;
+use Smol\UploaderBundle\File\FilesystemFile;
+use Smol\UploaderBundle\File\TemporaryFile;
 use Smol\UploaderBundle\FileStorage\FilesystemStorage;
 use Smol\UploaderBundle\Namer\IncrementalNamer;
 use Smol\UploaderBundle\ObjectStorage\ObjectStorage;
@@ -50,28 +49,23 @@ class ObjectStorageTest extends TypeTestCase
                 'temp1.txt' => 'temp1'
             ],
         ], $this->filesystem);
-        $file = new File(
-            fileInfo: new TemporaryFileInfo(
-                new FilesystemFileInfo(
-                    'temp1.txt',
-                    new \SplFileInfo($this->filesystem->getChild('temporaries/temp1.txt')->url())
-                ), 'client.txt'
-            )
+        $file = new TemporaryFile(
+            new FilesystemFile(
+                'temp1.txt',
+                new \SplFileInfo($this->filesystem->getChild('temporaries/temp1.txt')->url())
+            ),
+            'client.txt',
         );
         $object = new \stdClass();
 
         $storedFile = $this->objectStorage->store($object, $file, new UploadableField('foo', 'fileProp'));
 
-        self::assertInstanceOf(File::class, $storedFile);
-        self::assertEquals(null, $storedFile->getError());
+        self::assertInstanceOf(FilesystemFile::class, $storedFile);
         self::assertEquals('foo/object1.txt', $storedFile->getUri());
-        $fileInfo = $storedFile->getFileInfo();
-        self::assertInstanceOf(FilesystemFileInfo::class, $fileInfo);
-        self::assertEquals('foo/object1.txt', $fileInfo->getUri());
-        self::assertEquals('object1.txt', $fileInfo->getName());
-        self::assertEquals('http://localhost/public-objects/foo/object1.txt', $fileInfo->getPublicUrl());
-        self::assertEquals('http://localhost/remove-objects/foo/object1.txt', $fileInfo->getDeleteUrl());
-        self::assertEquals(new \SplFileInfo($this->filesystem->getChild('objects/foo/object1.txt')->url()), $fileInfo->getSplFileInfo());
+        self::assertEquals('object1.txt', $storedFile->getName());
+        self::assertEquals('http://localhost/public-objects/foo/object1.txt', $storedFile->getPublicUrl());
+        self::assertEquals('http://localhost/remove-objects/foo/object1.txt', $storedFile->getDeleteUrl());
+        self::assertEquals(new \SplFileInfo($this->filesystem->getChild('objects/foo/object1.txt')->url()), $storedFile->getSplFileInfo());
         $this->assertEquals([
             'tmp' => [
                 'objects' => [
@@ -97,16 +91,12 @@ class ObjectStorageTest extends TypeTestCase
 
         $storedFile = $this->objectStorage->get($object, 'foo/object1.txt', new UploadableField('foo', 'fileProp'));
 
-        self::assertInstanceOf(File::class, $storedFile);
-        self::assertEquals(null, $storedFile->getError());
+        self::assertInstanceOf(FilesystemFile::class, $storedFile);
         self::assertEquals('foo/object1.txt', $storedFile->getUri());
-        $fileInfo = $storedFile->getFileInfo();
-        self::assertInstanceOf(FilesystemFileInfo::class, $fileInfo);
-        self::assertEquals('foo/object1.txt', $fileInfo->getUri());
-        self::assertEquals('object1.txt', $fileInfo->getName());
-        self::assertEquals('http://localhost/public-objects/foo/object1.txt', $fileInfo->getPublicUrl());
-        self::assertEquals('http://localhost/remove-objects/foo/object1.txt', $fileInfo->getDeleteUrl());
-        self::assertEquals(new \SplFileInfo($this->filesystem->getChild('objects/foo/object1.txt')->url()), $fileInfo->getSplFileInfo());
+        self::assertEquals('object1.txt', $storedFile->getName());
+        self::assertEquals('http://localhost/public-objects/foo/object1.txt', $storedFile->getPublicUrl());
+        self::assertEquals('http://localhost/remove-objects/foo/object1.txt', $storedFile->getDeleteUrl());
+        self::assertEquals(new \SplFileInfo($this->filesystem->getChild('objects/foo/object1.txt')->url()), $storedFile->getSplFileInfo());
         $this->assertEquals([
             'tmp' => [
                 'objects' => [

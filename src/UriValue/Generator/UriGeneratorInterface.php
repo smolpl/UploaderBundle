@@ -9,9 +9,9 @@
 namespace Smol\UploaderBundle\UriValue\Generator;
 
 use Smol\UploaderBundle\Attribute\UploadableField;
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 
 interface UriGeneratorInterface
 {
-    public function generate(FileInfoInterface $fileInfo, UploadableField $fileUploadableField): string;
+    public function generate(FileInterface $file, UploadableField $uploadableField): string;
 }

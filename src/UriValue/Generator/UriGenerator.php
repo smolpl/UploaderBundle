@@ -9,7 +9,7 @@
 namespace Smol\UploaderBundle\UriValue\Generator;
 
 use Smol\UploaderBundle\Attribute\UploadableField;
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 use Smol\UploaderBundle\Namer\NamerInterface;
 
 readonly class UriGenerator implements UriGeneratorInterface
@@ -18,14 +18,14 @@ readonly class UriGenerator implements UriGeneratorInterface
     {
     }
 
-    public function generate(FileInfoInterface $fileInfo, UploadableField $fileUploadableField): string
+    public function generate(FileInterface $file, UploadableField $uploadableField): string
     {
-        $path = $fileUploadableField->uriPrefix ?: null;
+        $path = $uploadableField->uriPrefix ?: null;
         if ($path) {
             $path = trim($path, '/') . '/';
         }
 
-        $path .= $this->namer->create($fileInfo);
+        $path .= $this->namer->create($file);
 
         return trim($path, '/');
     }

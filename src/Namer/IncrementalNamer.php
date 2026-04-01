@@ -8,7 +8,7 @@
 
 namespace Smol\UploaderBundle\Namer;
 
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 
 class IncrementalNamer extends AbstractNamer
 {
@@ -18,7 +18,7 @@ class IncrementalNamer extends AbstractNamer
     ) {
     }
 
-    public function createFilename(FileInfoInterface $fileInfo): string
+    public function createFilename(FileInterface $file): string
     {
         return sprintf('%s%d', $this->prefix, ++$this->counter);
     }

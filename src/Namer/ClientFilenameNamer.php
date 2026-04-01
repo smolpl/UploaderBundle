@@ -8,12 +8,12 @@
 
 namespace Smol\UploaderBundle\Namer;
 
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 
 class ClientFilenameNamer extends AbstractNamer
 {
-    public function createFilename(FileInfoInterface $fileInfo): string
+    public function createFilename(FileInterface $file): string
     {
-        return $fileInfo->getName();
+        return $file->getName();
     }
 }

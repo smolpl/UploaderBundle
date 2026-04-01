@@ -10,14 +10,12 @@ use Smol\UploaderBundle\Attribute\AttributeReader;
 use Smol\UploaderBundle\Attribute\Uploadable;
 use Smol\UploaderBundle\Context\UploaderContext;
 use Smol\UploaderBundle\Context\UploaderContextsManager;
-use Smol\UploaderBundle\File\File;
+use Smol\UploaderBundle\File\DummyFile;
 use Smol\UploaderBundle\File\FileInterface;
 use Smol\UploaderBundle\File\Metadata\MetadataEncoderInterface;
 use Smol\UploaderBundle\File\Metadata\UrlSafeBase64JsonMetadataEncoder;
-use Smol\UploaderBundle\FileInfo\DummyFileInfo;
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
-use Smol\UploaderBundle\FileInfo\TemporaryFileInfo;
-use Smol\UploaderBundle\FileStorage\ArrayStorage;
+use Smol\UploaderBundle\File\TemporaryFile;
+use Smol\UploaderBundle\FileStorage\DummyStorage;
 use Smol\UploaderBundle\Form\Type\UploadableFieldType;
 use Smol\UploaderBundle\Form\Type\UploadableType;
 use Smol\UploaderBundle\Namer\IncrementalNamer;
@@ -27,8 +25,8 @@ use Smol\UploaderBundle\TemporaryStorage\TemporaryStorage;
 use Smol\UploaderBundle\Tests\Fixtures\ObjectWithFile;
 use Smol\UploaderBundle\Tests\Fixtures\ObjectWithImageFile;
 use Smol\UploaderBundle\Tests\Utils\FormTypeAssertionsTrait;
-use Smol\UploaderBundle\UriValue\Transformer\PrefixUriTransformer;
 use Smol\UploaderBundle\UriValue\Generator\UriGenerator;
+use Smol\UploaderBundle\UriValue\Transformer\PrefixUriTransformer;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\PreloadedExtension;
@@ -41,8 +39,8 @@ class UploadableTypeTest extends TypeTestCase
     use FormTypeAssertionsTrait;
 
     private UrlGeneratorInterface $urlGenerator;
-    private ArrayStorage $objectStorage;
-    private ArrayStorage $temporaryStorage;
+    private DummyStorage $objectStorage;
+    private DummyStorage $temporaryStorage;
     private UploaderContextsManager $contextsManager;
     private vfsStreamDirectory $filesystem;
     private MetadataEncoderInterface $metadataEncoder;
@@ -52,8 +50,8 @@ class UploadableTypeTest extends TypeTestCase
         $this->filesystem = vfsStream::setup(sys_get_temp_dir());
         $this->filesystem->addChild(new vfsStreamDirectory('tmp'));
 
-        $this->objectStorage = new ArrayStorage();
-        $this->temporaryStorage = new ArrayStorage();
+        $this->objectStorage = new DummyStorage();
+        $this->temporaryStorage = new DummyStorage();
 
         $this->metadataEncoder = new UrlSafeBase64JsonMetadataEncoder();
 
@@ -120,13 +118,13 @@ class UploadableTypeTest extends TypeTestCase
         ];
 
         yield 'null submitted with initial' => [
-            new ObjectWithFile(file: $this->createFile(new DummyFileInfo('initial.ext', 'text/plain'))),
+            new ObjectWithFile(file: new DummyFile('initial.ext', 'text/plain')),
             NULL,
             new ObjectWithFile(),
         ];
 
         yield 'empty submitted with initial' => [
-            new ObjectWithFile(file: $this->createFile(new DummyFileInfo('initial.ext', 'text/plain'))),
+            new ObjectWithFile(file: new DummyFile('initial.ext', 'text/plain')),
             [],
             new ObjectWithFile(),
         ];
@@ -134,7 +132,7 @@ class UploadableTypeTest extends TypeTestCase
 
     public function testSubmittedInitialFile(): void
     {
-        $initialFile = $this->createFile(new DummyFileInfo('initial.ext', 'text/plain'));
+        $initialFile = new DummyFile('initial.ext', 'text/plain');
         $initialData = new ObjectWithFile(file: $initialFile);
         $submittedData =  $this->createSubmitData($initialFile);
         $exceptedData = $initialData;
@@ -154,7 +152,7 @@ class UploadableTypeTest extends TypeTestCase
 
     public function testSubmittedUploadedFileOverwritesInitialFile(): void
     {
-        $initialFile = $this->createFile($this->createFileInfoMock('file.ext'));
+        $initialFile = $this->createFileMock('file.ext');
         $initialData = new ObjectWithFile(file: $initialFile);
         $sfUploadedFile = $this->createUploadedFile('temp_name', 'client.txt');
         $submittedData = $this->createSubmitData($initialFile, $sfUploadedFile);
@@ -166,7 +164,7 @@ class UploadableTypeTest extends TypeTestCase
 
     public function testSubmittedTemporaryFile(): void
     {
-        $temporaryFile = $this->createTemporaryFile(new DummyFileInfo('foo.ext', 'text/plain'), clientOriginalName: 'foo.ext');
+        $temporaryFile = $this->createTemporaryFile(new DummyFile('foo.ext', 'text/plain'), clientOriginalName: 'foo.ext');
         $submittedData = $this->createSubmitData($temporaryFile);
         $exceptedData = new ObjectWithFile(file: $temporaryFile);
 
@@ -176,7 +174,7 @@ class UploadableTypeTest extends TypeTestCase
 
     public function testSubmittedFileIsNotInitialOrTemporary(): void
     {
-        $someOtherFile = $this->createFile(new DummyFileInfo('other.ext', 'text/plain'));
+        $someOtherFile = new DummyFile('other.ext', 'text/plain');
         $submittedData = $this->createSubmitData($someOtherFile);
         $exceptedData = new ObjectWithFile();
 
@@ -204,7 +202,7 @@ class UploadableTypeTest extends TypeTestCase
     public function testFormViewWhenFileIsMovedFromTemporaryStorage(): void
     {
         $initialData = new ObjectWithFile();
-        $temporaryFile = $this->createTemporaryFile(new DummyFileInfo('foo.ext', 'text/plain'), clientOriginalName: 'foo.ext');
+        $temporaryFile = $this->createTemporaryFile(new DummyFile('foo.ext', 'text/plain'), clientOriginalName: 'foo.ext');
         $submittedData = $this->createSubmitData($temporaryFile);
         $exceptedData = new ObjectWithFile(file: $temporaryFile);
 
@@ -216,7 +214,7 @@ class UploadableTypeTest extends TypeTestCase
         $this->assertEquals($exceptedData, $form->getData());
 
         //simulate that a temporary file is moved from temporary storage to object storage
-        $barFile = new File(fileInfo: new DummyFileInfo('bar.txt', 'text/plain'));
+        $barFile = new DummyFile('bar.txt', 'text/plain');
         $form->getData()->setFile($barFile);
 
         //create form view
@@ -226,7 +224,7 @@ class UploadableTypeTest extends TypeTestCase
 
     public function testViewInitialWithoutSubmit(): void
     {
-        $initialFile = $this->createFile($this->createFileInfoMock('file.ext'));
+        $initialFile = $this->createFileMock('file.ext');
         $initialData = new ObjectWithFile(file: $initialFile);
 
         $form = $this->createForm($initialData);
@@ -243,9 +241,9 @@ class UploadableTypeTest extends TypeTestCase
         ]);
     }
 
-    private function createFileInfoMock(string $name): FileInfoInterface&MockObject
+    private function createFileMock(string $name): FileInterface&MockObject
     {
-        $mock = $this->getMockBuilder(FileInfoInterface::class)
+        $mock = $this->getMockBuilder(FileInterface::class)
             ->getMock();
 
         $mock->method('getName')
@@ -254,26 +252,19 @@ class UploadableTypeTest extends TypeTestCase
         return $mock;
     }
 
-    private function createTemporaryFile(FileInfoInterface $fileInfo, string $clientOriginalName): File
+    private function createTemporaryFile(FileInterface $file, string $clientOriginalName): FileInterface
     {
-        $storedFile = $this->temporaryStorage->store('temp1.txt', $fileInfo);
+        $storedFile = $this->temporaryStorage->store('temp1.txt', $file);
 
-        return new File(fileInfo: new TemporaryFileInfo($storedFile, $clientOriginalName));
+        return new TemporaryFile($storedFile, $clientOriginalName);
     }
 
     private function exceptTemporaryFile(string $tmpUri, UploadedFile $uploadedFile): FileInterface
     {
-        return new File(
-            fileInfo: new TemporaryFileInfo(
-                new DummyFileInfo($tmpUri, $uploadedFile->getMimeType()),
-                $uploadedFile->getClientOriginalName()
-            ),
+        return new TemporaryFile(
+            new DummyFile($tmpUri, $uploadedFile->getMimeType()),
+            $uploadedFile->getClientOriginalName()
         );
-    }
-
-    private function createFile(FileInfoInterface $fileInfo): FileInterface
-    {
-        return new File(fileInfo: $fileInfo);
     }
 
     private function createUploadedFile(

@@ -6,15 +6,15 @@
  * @copyright    Copyright (c) 2026 Kamil Smolak
  */
 
-namespace Smol\UploaderBundle\FileInfo;
+namespace Smol\UploaderBundle\File;
 
-use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\File\UploadedFile as sfUploadedFile;
 
-class UploadedFileInfo extends AbstractFileInfo
+class UploadedFile extends AbstractFile
 {
     public static function createFromArray(array $file): self
     {
-        return new self(new UploadedFile(
+        return new self(new sfUploadedFile(
             $file['tmp_name'],
             $file['name'],
             $file['type'],
@@ -23,13 +23,14 @@ class UploadedFileInfo extends AbstractFileInfo
         ));
     }
 
-    public function __construct(protected UploadedFile $sfFile)
-    {
+    public function __construct(
+        private readonly sfUploadedFile $sfFile,
+    ) {
     }
 
-    public function getUri(): string
+    public function getUri(): ?string
     {
-        return $this->getName();
+        return null;
     }
 
     public function getName(): string
@@ -47,7 +48,7 @@ class UploadedFileInfo extends AbstractFileInfo
         return $this->sfFile->getSize();
     }
 
-    public function getUploadedFile(): UploadedFile
+    public function getUploadedFile(): sfUploadedFile
     {
         return $this->sfFile;
     }
@@ -55,5 +56,15 @@ class UploadedFileInfo extends AbstractFileInfo
     public function getMimeType(): string
     {
         return $this->sfFile->getMimeType();
+    }
+
+    public function isValid(): bool
+    {
+        return $this->sfFile->isValid();
+    }
+
+    public function getError(): ?string
+    {
+        return $this->sfFile->getErrorMessage();
     }
 }

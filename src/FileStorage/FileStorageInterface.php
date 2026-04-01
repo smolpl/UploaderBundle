@@ -8,13 +8,13 @@
 
 namespace Smol\UploaderBundle\FileStorage;
 
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 
 interface FileStorageInterface
 {
-    public function store(string $fileUri, FileInfoInterface $fileInfo): FileInfoInterface;
+    public function store(string $fileUri, FileInterface $file): FileInterface;
 
-    public function get(string $fileUri): ?FileInfoInterface;
+    public function get(string $fileUri): ?FileInterface;
 
     public function has(string $fileUri): bool;
 

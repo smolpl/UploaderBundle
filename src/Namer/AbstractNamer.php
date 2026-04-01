@@ -8,16 +8,16 @@
 
 namespace Smol\UploaderBundle\Namer;
 
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Mime\MimeTypes;
 
 abstract class AbstractNamer implements NamerInterface
 {
-    public function create(FileInfoInterface $fileInfo): string
+    public function create(FileInterface $file): string
     {
-        $extension = $this->guessExtension($fileInfo);
-        $filename = $this->createFilename($fileInfo);
+        $extension = $this->guessExtension($file);
+        $filename = $this->createFilename($file);
         if (!$extension) {
             return $filename;
         }
@@ -25,10 +25,10 @@ abstract class AbstractNamer implements NamerInterface
         return Path::changeExtension($filename, $extension);
     }
 
-    abstract protected function createFilename(FileInfoInterface $fileInfo): string;
+    abstract protected function createFilename(FileInterface $file): string;
 
-    protected function guessExtension(FileInfoInterface $fileInfo): ?string
+    protected function guessExtension(FileInterface $file): ?string
     {
-        return MimeTypes::getDefault()->getExtensions($fileInfo->getMimeType())[0] ?? null;
+        return MimeTypes::getDefault()->getExtensions($file->getMimeType())[0] ?? null;
     }
 }

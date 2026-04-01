@@ -8,9 +8,9 @@
 
 namespace Smol\UploaderBundle\Routing;
 
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 
 interface UrlGeneratorInterface
 {
-    public function generate(FileInfoInterface $fileInfo): ?string;
+    public function generate(FileInterface $file): ?string;
 }

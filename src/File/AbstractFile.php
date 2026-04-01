@@ -8,46 +8,49 @@
 
 namespace Smol\UploaderBundle\File;
 
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
-
 abstract class AbstractFile implements FileInterface
 {
-    public function __construct(
-        private readonly ?string $name = null,
-        private readonly ?FileInfoInterface $fileInfo = null,
-        private readonly ?string $error = null,
-    ) {
-    }
-
-    public function getName(): ?string
-    {
-        return $this->name ?? $this->fileInfo?->getName();
-    }
-
-    public function getUri(): ?string
-    {
-        return $this->fileInfo?->getUri();
-    }
-
-    public function getFileInfo(): ?FileInfoInterface
-    {
-        return $this->fileInfo;
-    }
+    private ?string $publicUrl = null;
+    private ?string $deleteUrl = null;
 
     public function isValid(): bool
     {
-        return empty($this->error);
+        return true;
     }
 
     public function getError(): ?string
     {
-        return $this->error;
+        return null;
     }
 
+    public function getPublicUrl(): ?string
+    {
+        return $this->publicUrl;
+    }
+
+    public function setPublicUrl(?string $publicUrl): void
+    {
+        $this->publicUrl = $publicUrl;
+    }
+
+    public function getDeleteUrl(): ?string
+    {
+        return $this->deleteUrl;
+    }
+
+    public function setDeleteUrl(?string $deleteUrl): void
+    {
+        $this->deleteUrl = $deleteUrl;
+    }
+
+    /**
+     * @return array{uri: string, name: string}
+     */
     public function toMetadata(): array
     {
         return [
-            'fileInfo' => $this->fileInfo?->toMetadata(),
+            'uri' => $this->getUri(),
+            'name' => $this->getName(),
         ];
     }
 }

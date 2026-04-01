@@ -91,19 +91,19 @@ readonly class DoctrineOrmSubscriber
     private function uploadFile(object $entity, UploadableField $uploadableField): void
     {
         $propertyName = $uploadableField->propertyPath;
-        $fileObject = $this->fileAccessor->getFile($entity, $propertyName);
-        if (!$fileObject) {
+        $file = $this->fileAccessor->getFile($entity, $propertyName);
+        if (!$file) {
             return;
         }
 
-        if (!$fileObject instanceof FileInterface) {
+        if (!$file instanceof FileInterface) {
             throw new UnexpectedValueException(
                 sprintf(
                     'Invalid value of class property %s::%s. Excepted instance of class %s, given %s.',
                     $entity::class,
                     $propertyName,
                     File::class,
-                    get_debug_type($fileObject)
+                    get_debug_type($file)
                 )
             );
         }
@@ -111,11 +111,11 @@ readonly class DoctrineOrmSubscriber
         $uploaderContext = $this->uploaderContextsManager->get($uploadableField->context);
 
         $objectStorage = $uploaderContext->getObjectStorage();
-        $fileObject = $objectStorage->store($entity, $fileObject, $uploadableField);
-        $this->fileAccessor->setFile($entity, $propertyName, $fileObject);
+        $file = $objectStorage->store($entity, $file, $uploadableField);
+        $this->fileAccessor->setFile($entity, $propertyName, $file);
 
         $modelUriTransformer = $uploaderContext->getModelUriTransformer();
-        $uriValue = $modelUriTransformer->transform($fileObject->getFileInfo(), $uploadableField, $uploaderContext);
+        $uriValue = $modelUriTransformer->transform($file, $uploadableField, $uploaderContext);
         $this->fileAccessor->setValue($entity, $propertyName, $uriValue);
     }
 
@@ -133,8 +133,8 @@ readonly class DoctrineOrmSubscriber
         $fileUri = $modelUriTransformer->reverseTransform($uriValue, $uploadableField, $uploaderContext);
 
         $objectStorage = $uploaderContext->getObjectStorage();
-        $fileObject = $objectStorage->get($entity, $fileUri, $uploadableField);
-        $this->fileAccessor->setFile($entity, $propertyName, $fileObject);
+        $file = $objectStorage->get($entity, $fileUri, $uploadableField);
+        $this->fileAccessor->setFile($entity, $propertyName, $file);
     }
 
     private function removeFile(object $entity, string $propertyName): void

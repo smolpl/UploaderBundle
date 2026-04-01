@@ -8,9 +8,9 @@
 
 namespace Smol\UploaderBundle\Namer;
 
-use Smol\UploaderBundle\FileInfo\FileInfoInterface;
+use Smol\UploaderBundle\File\FileInterface;
 
 interface NamerInterface
 {
-    public function create(FileInfoInterface $fileInfo): string;
+    public function create(FileInterface $file): string;
 }
